@@ -1,139 +1,475 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import '../../../core/widgets/app_text_field.dart';
+import '../../../../app/routes.dart';
+import '../controllers/directory_controller.dart';
 
-import '../../../core/constants/endpoints.dart';
-import '../../../core/network/dio_client.dart';
-
-class DirectoryView extends StatefulWidget {
+class DirectoryView extends StatelessWidget {
   const DirectoryView({super.key});
 
   @override
-  State<DirectoryView> createState() => _DirectoryViewState();
+  Widget build(BuildContext context) {
+    final directoryController = Get.find<DirectoryController>();
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF5F5F5),
+      appBar: AppBar(
+        title: const Text('Find Healthcare'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.filter_list),
+            onPressed: () => _showFilterSheet(context, directoryController),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          // Search bar
+          Container(
+            color: Colors.white,
+            padding: const EdgeInsets.all(16),
+            child: AppTextField(
+              label: 'Search',
+              hint: 'Search facilities, doctors, specialties...',
+              prefixIcon: Icons.search,
+              onChanged: (value) {
+                directoryController.searchQuery.value = value;
+                directoryController.searchFacilities();
+              },
+            ),
+          ),
+          
+          // Filter chips
+          Obx(() => _buildFilterChips(directoryController)),
+          
+          // Results
+          Expanded(
+            child: Obx(() {
+              if (directoryController.isLoading.value && directoryController.facilities.isEmpty) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              
+              if (directoryController.facilities.isEmpty) {
+                return const Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.search_off, size: 64, color: Color(0xFF9E9E9E)),
+                      SizedBox(height: 16),
+                      Text(
+                        'No facilities found',
+                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
+                      ),
+                      SizedBox(height: 8),
+                      Text(
+                        'Try adjusting your filters',
+                        style: TextStyle(color: Color(0xFF757575)),
+                      ),
+                    ],
+                  ),
+                );
+              }
+              
+              return RefreshIndicator(
+                onRefresh: () => directoryController.searchFacilities(),
+                child: ListView.builder(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: directoryController.facilities.length + 
+                      (directoryController.hasMore.value ? 1 : 0),
+                  itemBuilder: (context, index) {
+                    if (index == directoryController.facilities.length) {
+                      if (directoryController.hasMore.value) {
+                        directoryController.searchFacilities(loadMore: true);
+                        return const Padding(
+                          padding: EdgeInsets.all(16),
+                          child: Center(child: CircularProgressIndicator()),
+                        );
+                      }
+                      return const SizedBox.shrink();
+                    }
+                    final facility = directoryController.facilities[index];
+                    return _FacilityListItem(facility: facility);
+                  },
+                ),
+              );
+            }),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFilterChips(DirectoryController controller) {
+    return Container(
+      height: 50,
+      color: Colors.white,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        children: [
+          _FilterChip(
+            label: 'All Types',
+            selected: controller.selectedType.isEmpty,
+            onTap: () {
+              controller.selectedType.value = '';
+              controller.searchFacilities();
+            },
+          ),
+          const SizedBox(width: 8),
+          _FilterChip(
+            label: 'Hospitals',
+            selected: controller.selectedType == 'hospital',
+            onTap: () {
+              controller.selectedType.value = 'hospital';
+              controller.searchFacilities();
+            },
+          ),
+          const SizedBox(width: 8),
+          _FilterChip(
+            label: 'Clinics',
+            selected: controller.selectedType == 'clinic',
+            onTap: () {
+              controller.selectedType.value = 'clinic';
+              controller.searchFacilities();
+            },
+          ),
+          const SizedBox(width: 8),
+          _FilterChip(
+            label: 'Health Centers',
+            selected: controller.selectedType == 'health_center',
+            onTap: () {
+              controller.selectedType.value = 'health_center';
+              controller.searchFacilities();
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showFilterSheet(BuildContext context, DirectoryController controller) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) => DraggableScrollableSheet(
+        initialChildSize: 0.6,
+        maxChildSize: 0.9,
+        minChildSize: 0.4,
+        expand: false,
+        builder: (context, scrollController) => Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Filters',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      controller.clearSearch();
+                      Get.back();
+                    },
+                    child: const Text('Clear All'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+              const Text('Facility Type', style: TextStyle(fontWeight: FontWeight.w600)),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  _TypeChip(type: '', label: 'All'),
+                  _TypeChip(type: 'hospital', label: 'Hospital'),
+                  _TypeChip(type: 'clinic', label: 'Clinic'),
+                  _TypeChip(type: 'health_center', label: 'Health Center'),
+                ],
+              ),
+              const SizedBox(height: 24),
+              const Text('Region', style: TextStyle(fontWeight: FontWeight.w600)),
+              const SizedBox(height: 12),
+              Obx(() => DropdownButtonFormField<String>(
+                value: controller.selectedRegionId.value.isEmpty ? null : controller.selectedRegionId.value,
+                decoration: const InputDecoration(
+                  hintText: 'Select Region',
+                  border: OutlineInputBorder(),
+                ),
+                items: [
+                  const DropdownMenuItem(value: '', child: Text('All Regions')),
+                  ...controller.regions.map((r) => DropdownMenuItem(
+                    value: r['id'],
+                    child: Text(r['name']),
+                  )),
+                ],
+                onChanged: (value) {
+                  controller.selectedRegionId.value = value ?? '';
+                  controller.loadCities(regionId: value);
+                  controller.searchFacilities();
+                },
+              )),
+              const SizedBox(height: 16),
+              const Text('City', style: TextStyle(fontWeight: FontWeight.w600)),
+              const SizedBox(height: 12),
+              Obx(() => DropdownButtonFormField<String>(
+                value: controller.selectedCityId.value.isEmpty ? null : controller.selectedCityId.value,
+                decoration: const InputDecoration(
+                  hintText: 'Select City',
+                  border: OutlineInputBorder(),
+                ),
+                items: [
+                  const DropdownMenuItem(value: '', child: Text('All Cities')),
+                  ...controller.cities.map((c) => DropdownMenuItem(
+                    value: c['id'],
+                    child: Text(c['name']),
+                  )),
+                ],
+                onChanged: (value) {
+                  controller.selectedCityId.value = value ?? '';
+                  controller.searchFacilities();
+                },
+              )),
+              const SizedBox(height: 16),
+              const Text('Specialty', style: TextStyle(fontWeight: FontWeight.w600)),
+              const SizedBox(height: 12),
+              Obx(() => DropdownButtonFormField<String>(
+                value: controller.selectedSpecialtyId.value.isEmpty ? null : controller.selectedSpecialtyId.value,
+                decoration: const InputDecoration(
+                  hintText: 'Select Specialty',
+                  border: OutlineInputBorder(),
+                ),
+                items: [
+                  const DropdownMenuItem(value: '', child: Text('All Specialties')),
+                  ...controller.specialties.map((s) => DropdownMenuItem(
+                    value: s['id'],
+                    child: Text(s['name']),
+                  )),
+                ],
+                onChanged: (value) {
+                  controller.selectedSpecialtyId.value = value ?? '';
+                  controller.searchFacilities();
+                },
+              )),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
-class _DirectoryViewState extends State<DirectoryView> {
-  List<dynamic> _items = [];
-  bool _loading = true;
-  String _query = '';
+class _FilterChip extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
 
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    setState(() => _loading = true);
-    try {
-      final response = await DioClient.dio.get(
-        AppEndpoints.facilities,
-        queryParameters: {'page': 1, 'limit': 50},
-      );
-      final data = response.data['data'];
-      setState(() {
-        _items = data is Map ? List<dynamic>.from(data['items'] ?? data['facilities'] ?? []) : List<dynamic>.from(data ?? []);
-      });
-    } on DioException {
-      setState(() => _items = const []);
-    } finally {
-      if (mounted) setState(() => _loading = false);
-    }
-  }
+  const _FilterChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final visible = _items.where((item) {
-      final name = '${item['name'] ?? ''} ${item['address'] ?? ''}'.toLowerCase();
-      return name.contains(_query.toLowerCase());
-    }).toList();
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: selected ? const Color(0xFF006D77) : const Color(0xFFF5F5F5),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: selected ? const Color(0xFF006D77) : const Color(0xFFE0E0E0),
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: selected ? Colors.white : const Color(0xFF1C1B1F),
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ),
+    );
+  }
+}
 
-    return SafeArea(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
-            child: Text('Care directory', style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+class _TypeChip extends StatelessWidget {
+  final String type;
+  final String label;
+
+  const _TypeChip({required this.type, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = Get.find<DirectoryController>();
+    final selected = controller.selectedType.value == type;
+    
+    return GestureDetector(
+      onTap: () {
+        controller.selectedType.value = type;
+        controller.searchFacilities();
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: selected ? const Color(0xFF006D77) : const Color(0xFFF5F5F5),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: selected ? const Color(0xFF006D77) : const Color(0xFFE0E0E0),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: SearchBar(
-              hintText: 'Search facilities',
-              leading: const Icon(Icons.search),
-              onChanged: (value) => setState(() => _query = value),
-            ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: selected ? Colors.white : const Color(0xFF1C1B1F),
+            fontWeight: FontWeight.w500,
           ),
-          const SizedBox(height: 12),
-          Expanded(
-            child: RefreshIndicator(
-              onRefresh: _load,
-              child: _loading
-                  ? const Center(child: CircularProgressIndicator())
-                  : visible.isEmpty
-                      ? ListView(
-                          children: const [
-                            SizedBox(height: 120),
-                            Center(
-                              child: Column(
-                                children: [
-                                  Icon(Icons.location_off_outlined, size: 48),
-                                  SizedBox(height: 12),
-                                  Text('No facilities found'),
-                                ],
-                              ),
-                            ),
-                          ],
-                        )
-                      : ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-                          itemCount: visible.length,
-                          separatorBuilder: (_, _) => const SizedBox(height: 10),
-                          itemBuilder: (_, index) {
-                            final item = visible[index] as Map;
-                            return Card(
-                              margin: EdgeInsets.zero,
-                              child: ListTile(
-                                contentPadding: const EdgeInsets.all(12),
-                                leading: CircleAvatar(
-                                  backgroundColor: theme.colorScheme.primaryContainer,
-                                  child: Icon(Icons.local_hospital, color: theme.colorScheme.primary),
-                                ),
-                                title: Text(item['name']?.toString() ?? 'Medical facility', style: const TextStyle(fontWeight: FontWeight.w800)),
-                                subtitle: Text(item['address']?.toString() ?? 'Address unavailable'),
-                                trailing: const Icon(Icons.chevron_right),
-                                onTap: () => showModalBottomSheet(
-                                  context: context,
-                                  showDragHandle: true,
-                                  builder: (_) => Padding(
-                                    padding: const EdgeInsets.all(20),
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(item['name']?.toString() ?? 'Facility', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-                                        const SizedBox(height: 8),
-                                        Text(item['address']?.toString() ?? ''),
-                                        const SizedBox(height: 20),
-                                        SizedBox(
-                                          width: double.infinity,
-                                          child: FilledButton.icon(
-                                            onPressed: () => Navigator.pop(context),
-                                            icon: const Icon(Icons.calendar_month),
-                                            label: const Text('View appointments'),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-            ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FacilityListItem extends StatelessWidget {
+  final dynamic facility;
+
+  const _FacilityListItem({required this.facility});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
           ),
         ],
+      ),
+      child: InkWell(
+        onTap: () => Get.toNamed('/facility-detail', arguments: {'id': facility.id}),
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Container(
+                width: 60,
+                height: 60,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF006D77).withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  facility.type == 'hospital' 
+                      ? Icons.local_hospital 
+                      : facility.type == 'clinic' 
+                          ? Icons.medical_services 
+                          : Icons.health_and_safety,
+                  color: const Color(0xFF006D77),
+                  size: 28,
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            facility.name,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF1C1B1F),
+                            ),
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: facility.isVerified 
+                                ? const Color(0xFF388E3C).withOpacity(0.1)
+                                : const Color(0xFFF57C00).withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            facility.typeDisplay,
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              color: facility.isVerified 
+                                  ? const Color(0xFF388E3C)
+                                  : const Color(0xFFF57C00),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.location_on,
+                          size: 14,
+                          color: Color(0xFF757575),
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          '${facility.cityName}, ${facility.regionName}',
+                          style: const TextStyle(
+                            fontSize: 14,
+                            color: Color(0xFF757575),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    if (facility.averageRating != null)
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.star,
+                            size: 14,
+                            color: Colors.amber,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            '${facility.averageRating!.toStringAsFixed(1)} • ${facility.reviewCount ?? 0} reviews',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: Color(0xFF757575),
+                            ),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.arrow_forward_ios,
+                color: Color(0xFF9E9E9E),
+                size: 16,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

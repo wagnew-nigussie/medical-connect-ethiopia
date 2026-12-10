@@ -1,0 +1,2219 @@
+openapi: 3.0.3
+info:
+  title: Medical Connect Ethiopia API
+  description: |
+    Healthcare appointment booking platform API for Ethiopia.
+    
+    This API provides endpoints for patient registration, doctor/facility directory,
+    appointment booking and management, reviews, complaints, and notifications.
+  version: 1.0.0
+  contact:
+    name: Medical Connect Ethiopia Team
+    email: support@medicalconnect.et
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: http://localhost:5000/api/v1
+    description: Development server
+  - url: https://api.medicalconnect.et/api/v1
+    description: Production server
+
+tags:
+  - name: Authentication
+    description: User authentication and authorization
+  - name: Facilities
+    description: Healthcare facility management
+  - name: Doctors
+    description: Doctor profiles and availability
+  - name: Appointments
+    description: Appointment booking and management
+  - name: Reviews
+    description: Patient reviews and ratings
+  - name: Complaints
+    description: Complaint filing and management
+  - name: Notifications
+    description: Push and in-app notifications
+  - name: Admin
+    description: System administration
+  - name: Facility Admin
+    description: Facility administrator operations
+  - name: Doctor
+    description: Doctor-specific operations
+  - name: Reference
+    description: Reference data (regions, cities, specialties)
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    refreshTokenAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    # Common schemas
+    Error:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/ValidationError'
+
+    ValidationError:
+      type: object
+      properties:
+        field:
+          type: string
+        message:
+          type: string
+        code:
+          type: string
+
+    PaginationMeta:
+      type: object
+      properties:
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+        totalPages:
+          type: integer
+        hasNextPage:
+          type: boolean
+        hasPrevPage:
+          type: boolean
+
+    # Auth schemas
+    RegisterRequest:
+      type: object
+      required:
+        - phone
+        - password
+        - firstName
+        - lastName
+      properties:
+        phone:
+          type: string
+          pattern: '^\+251[0-9]{9}$'
+          example: '+251911234567'
+        password:
+          type: string
+          format: password
+          minLength: 8
+          example: 'SecurePass123'
+        firstName:
+          type: string
+          example: 'Abebe'
+        lastName:
+          type: string
+          example: 'Kebede'
+        email:
+          type: string
+          format: email
+          example: 'abebe@example.com'
+
+    LoginRequest:
+      type: object
+      required:
+        - identifier
+        - password
+      properties:
+        identifier:
+          type: string
+          description: Phone number or email
+          example: '+251911234567'
+        password:
+          type: string
+          format: password
+          example: 'SecurePass123'
+
+    AuthResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+        data:
+          type: object
+          properties:
+            user:
+              $ref: '#/components/schemas/User'
+            accessToken:
+              type: string
+            refreshToken:
+              type: string
+
+    RefreshTokenRequest:
+      type: object
+      required:
+        - refreshToken
+      properties:
+        refreshToken:
+          type: string
+
+    ForgotPasswordRequest:
+      type: object
+      required:
+        - identifier
+      properties:
+        identifier:
+          type: string
+          description: Phone number or email
+
+    ResetPasswordRequest:
+      type: object
+      required:
+        - identifier
+        - code
+        - newPassword
+      properties:
+        identifier:
+          type: string
+        code:
+          type: string
+          pattern: '^[0-9]{6}$'
+        newPassword:
+          type: string
+          format: password
+          minLength: 8
+
+    ChangePasswordRequest:
+      type: object
+      required:
+        - currentPassword
+        - newPassword
+      properties:
+        currentPassword:
+          type: string
+          format: password
+        newPassword:
+          type: string
+          format: password
+          minLength: 8
+
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        phone:
+          type: string
+        email:
+          type: string
+          nullable: true
+        role:
+          type: string
+          enum: [patient, doctor, facility_admin, sysadmin]
+        status:
+          type: string
+          enum: [active, inactive, suspended, pending_verification]
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    # Facility schemas
+    Facility:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        type:
+          type: string
+          enum: [hospital, clinic, health_center]
+        city_id:
+          type: string
+          format: uuid
+        city_name:
+          type: string
+        region_name:
+          type: string
+        address:
+          type: string
+        lat:
+          type: number
+          format: double
+          nullable: true
+        lng:
+          type: number
+          format: double
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [verified, pending, rejected, suspended]
+        description:
+          type: string
+          nullable: true
+        average_rating:
+          type: number
+          format: double
+          nullable: true
+        review_count:
+          type: integer
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    FacilityListResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/Facility'
+            meta:
+              $ref: '#/components/schemas/PaginationMeta'
+
+    # Doctor schemas
+    Doctor:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+        first_name:
+          type: string
+        last_name:
+          type: string
+        full_name:
+          type: string
+        specialty_id:
+          type: string
+          format: uuid
+          nullable: true
+        specialty_name:
+          type: string
+          nullable: true
+        license_no:
+          type: string
+          nullable: true
+        bio:
+          type: string
+          nullable: true
+        verification_status:
+          type: string
+          enum: [verified, pending, rejected, suspended]
+        facility_id:
+          type: string
+          format: uuid
+          nullable: true
+        facility_name:
+          type: string
+          nullable: true
+        average_rating:
+          type: number
+          format: double
+          nullable: true
+        review_count:
+          type: integer
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    DoctorListResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/Doctor'
+            meta:
+              $ref: '#/components/schemas/PaginationMeta'
+
+    # Appointment schemas
+    Appointment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        patient_id:
+          type: string
+          format: uuid
+        patient_name:
+          type: string
+        doctor_id:
+          type: string
+          format: uuid
+        doctor_name:
+          type: string
+        facility_id:
+          type: string
+          format: uuid
+        facility_name:
+          type: string
+        slot_start:
+          type: string
+          format: date-time
+        slot_end:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [pending, approved, rejected, cancelled, completed, no_show, expired]
+        reason_for_visit:
+          type: string
+          nullable: true
+        rejection_reason:
+          type: string
+          nullable: true
+        cancellation_reason:
+          type: string
+          nullable: true
+        reschedule_of:
+          type: string
+          format: uuid
+          nullable: true
+        reschedule_count:
+          type: integer
+        decided_at:
+          type: string
+          format: date-time
+          nullable: true
+        completed_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    CreateAppointmentRequest:
+      type: object
+      required:
+        - doctorId
+        - facilityId
+        - slotStart
+        - slotEnd
+      properties:
+        doctorId:
+          type: string
+          format: uuid
+        facilityId:
+          type: string
+          format: uuid
+        slotStart:
+          type: string
+          format: date-time
+        slotEnd:
+          type: string
+          format: date-time
+        reasonForVisit:
+          type: string
+          nullable: true
+
+    Slot:
+      type: object
+      properties:
+        doctor_id:
+          type: string
+          format: uuid
+        facility_id:
+          type: string
+          format: uuid
+        slot_start:
+          type: string
+          format: date-time
+        slot_end:
+          type: string
+          format: date-time
+        is_available:
+          type: boolean
+
+    # Review schemas
+    Review:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        appointment_id:
+          type: string
+          format: uuid
+        patient_id:
+          type: string
+          format: uuid
+        patient_name:
+          type: string
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        doctor_rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+          nullable: true
+        facility_rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+          nullable: true
+        comment:
+          type: string
+          nullable: true
+        editable_until:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    CreateReviewRequest:
+      type: object
+      required:
+        - appointmentId
+        - rating
+      properties:
+        appointmentId:
+          type: string
+          format: uuid
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        doctorRating:
+          type: integer
+          minimum: 1
+          maximum: 5
+          nullable: true
+        facilityRating:
+          type: integer
+          minimum: 1
+          maximum: 5
+          nullable: true
+        comment:
+          type: string
+          nullable: true
+
+    # Complaint schemas
+    Complaint:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+        subject:
+          type: string
+        body:
+          type: string
+        status:
+          type: string
+          enum: [open, in_progress, resolved, closed]
+        category:
+          type: string
+          nullable: true
+        target_type:
+          type: string
+          nullable: true
+        target_id:
+          type: string
+          format: uuid
+          nullable: true
+        resolution_note:
+          type: string
+          nullable: true
+        handled_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    CreateComplaintRequest:
+      type: object
+      required:
+        - subject
+        - body
+      properties:
+        subject:
+          type: string
+        body:
+          type: string
+        category:
+          type: string
+          nullable: true
+        target_type:
+          type: string
+          nullable: true
+        target_id:
+          type: string
+          format: uuid
+          nullable: true
+
+    # Notification schemas
+    Notification:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+        type:
+          type: string
+        payload:
+          type: object
+        read_at:
+          type: string
+          format: date-time
+          nullable: true
+        sent_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+
+    DeviceTokenRequest:
+      type: object
+      required:
+        - fcm_token
+      properties:
+        fcm_token:
+          type: string
+
+    # Reference data schemas
+    Region:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        code:
+          type: string
+
+    City:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        region_id:
+          type: string
+          format: uuid
+
+    Specialty:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+
+security:
+  - bearerAuth: []
+
+paths:
+  /health:
+    get:
+      tags: [Reference]
+      summary: Health check
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  timestamp:
+                    type: string
+                    format: date-time
+
+  /auth/register:
+    post:
+      tags: [Authentication]
+      summary: Register a new patient
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Registration successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Phone or email already registered
+
+  /auth/login:
+    post:
+      tags: [Authentication]
+      summary: Login with phone/email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /auth/logout:
+    post:
+      tags: [Authentication]
+      summary: Logout and invalidate refresh token
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshTokenRequest'
+      responses:
+        '200':
+          description: Logout successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+        '401':
+          description: Unauthorized
+
+  /auth/refresh:
+    post:
+      tags: [Authentication]
+      summary: Refresh access token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshTokenRequest'
+      responses:
+        '200':
+          description: Token refreshed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Invalid refresh token
+
+  /auth/me:
+    get:
+      tags: [Authentication]
+      summary: Get current user profile
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: User profile
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/User'
+        '401':
+          description: Unauthorized
+
+    patch:
+      tags: [Authentication]
+      summary: Update user profile
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                firstName:
+                  type: string
+                lastName:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                dateOfBirth:
+                  type: string
+                  format: date
+                gender:
+                  type: string
+      responses:
+        '200':
+          description: Profile updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/User'
+        '401':
+          description: Unauthorized
+
+  /auth/change-password:
+    post:
+      tags: [Authentication]
+      summary: Change password
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+      responses:
+        '200':
+          description: Password changed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+        '400':
+          description: Invalid current password
+        '401':
+          description: Unauthorized
+
+  /auth/forgot-password:
+    post:
+      tags: [Authentication]
+      summary: Request password reset code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForgotPasswordRequest'
+      responses:
+        '200':
+          description: Reset code sent
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+
+  /auth/reset-password:
+    post:
+      tags: [Authentication]
+      summary: Reset password with code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordRequest'
+      responses:
+        '200':
+          description: Password reset successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+        '400':
+          description: Invalid or expired code
+
+  /facilities:
+    get:
+      tags: [Facilities]
+      summary: Search facilities
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+          description: Search query
+        - name: city_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: region_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [hospital, clinic, health_center]
+        - name: specialty_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: lat
+          in: query
+          schema:
+            type: number
+            format: double
+        - name: lng
+          in: query
+          schema:
+            type: number
+            format: double
+        - name: radius_km
+          in: query
+          schema:
+            type: number
+            format: double
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: List of facilities
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FacilityListResponse'
+
+    post:
+      tags: [Admin]
+      summary: Create facility (admin only)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - type
+                - city_id
+                - address
+              properties:
+                name:
+                  type: string
+                type:
+                  type: string
+                  enum: [hospital, clinic, health_center]
+                city_id:
+                  type: string
+                  format: uuid
+                address:
+                  type: string
+                lat:
+                  type: number
+                  format: double
+                lng:
+                  type: number
+                  format: double
+                phone:
+                  type: string
+                description:
+                  type: string
+      responses:
+        '201':
+          description: Facility created
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+
+  /facilities/{id}:
+    get:
+      tags: [Facilities]
+      summary: Get facility details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Facility details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/Facility'
+        '404':
+          description: Facility not found
+
+  /facilities/{id}/doctors:
+    get:
+      tags: [Facilities]
+      summary: Get doctors at a facility
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: specialty_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: List of doctors
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DoctorListResponse'
+
+  /facilities/{id}/departments:
+    get:
+      tags: [Facilities]
+      summary: Get facility departments
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: List of departments
+
+  /doctors:
+    get:
+      tags: [Doctors]
+      summary: Search doctors
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: specialty_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: city_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: facility_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: List of doctors
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DoctorListResponse'
+
+  /doctors/{id}:
+    get:
+      tags: [Doctors]
+      summary: Get doctor details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Doctor details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/Doctor'
+        '404':
+          description: Doctor not found
+
+  /doctors/{id}/availability:
+    get:
+      tags: [Doctors]
+      summary: Get doctor availability
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: facility_id
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: date
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Available slots
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Slot'
+
+  /appointments:
+    get:
+      tags: [Appointments]
+      summary: Get my appointments
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: List of appointments
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Appointment'
+                      meta:
+                        $ref: '#/components/schemas/PaginationMeta'
+        '401':
+          description: Unauthorized
+
+    post:
+      tags: [Appointments]
+      summary: Book new appointment
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAppointmentRequest'
+      responses:
+        '201':
+          description: Appointment booked
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/Appointment'
+        '400':
+          description: Slot not available
+        '401':
+          description: Unauthorized
+        '409':
+          description: Slot already booked
+
+  /appointments/slots:
+    get:
+      tags: [Appointments]
+      summary: Get available slots
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: doctorId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: facilityId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: date
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Available slots
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Slot'
+        '401':
+          description: Unauthorized
+
+  /appointments/{id}:
+    get:
+      tags: [Appointments]
+      summary: Get appointment details
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Appointment details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/Appointment'
+        '401':
+          description: Unauthorized
+        '404':
+          description: Appointment not found
+
+  /appointments/{id}/confirm:
+    patch:
+      tags: [Appointments]
+      summary: Confirm appointment (doctor/facility admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Appointment confirmed
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Appointment not found
+
+  /appointments/{id}/reject:
+    patch:
+      tags: [Appointments]
+      summary: Reject appointment (doctor/facility admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - reason
+              properties:
+                reason:
+                  type: string
+      responses:
+        '200':
+          description: Appointment rejected
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+
+  /appointments/{id}/complete:
+    patch:
+      tags: [Appointments]
+      summary: Complete appointment (doctor)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Appointment completed
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+
+  /appointments/{id}/no-show:
+    patch:
+      tags: [Appointments]
+      summary: Mark appointment as no-show (doctor/facility admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: No-show recorded
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+
+  /appointments/{id}/cancel:
+    patch:
+      tags: [Appointments]
+      summary: Cancel appointment
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+      responses:
+        '200':
+          description: Appointment cancelled
+        '401':
+          description: Unauthorized
+        '403':
+          description: Cannot cancel this appointment
+
+  /appointments/{id}/reschedule:
+    post:
+      tags: [Appointments]
+      summary: Reschedule appointment
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - slotStart
+                - slotEnd
+              properties:
+                slotStart:
+                  type: string
+                  format: date-time
+                slotEnd:
+                  type: string
+                  format: date-time
+                reason:
+                  type: string
+      responses:
+        '200':
+          description: Appointment rescheduled
+        '401':
+          description: Unauthorized
+        '409':
+          description: Slot not available
+
+  /reviews:
+    get:
+      tags: [Reviews]
+      summary: Get my reviews
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: List of reviews
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Review'
+                      meta:
+                        $ref: '#/components/schemas/PaginationMeta'
+        '401':
+          description: Unauthorized
+
+    post:
+      tags: [Reviews]
+      summary: Create review
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateReviewRequest'
+      responses:
+        '201':
+          description: Review created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/Review'
+        '400':
+          description: Invalid appointment or not eligible for review
+        '401':
+          description: Unauthorized
+        '409':
+          description: Review already exists
+
+  /reviews/{id}:
+    get:
+      tags: [Reviews]
+      summary: Get review details
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Review details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/Review'
+        '401':
+          description: Unauthorized
+        '404':
+          description: Review not found
+
+    patch:
+      tags: [Reviews]
+      summary: Update review (within editable period)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                rating:
+                  type: integer
+                  minimum: 1
+                  maximum: 5
+                doctorRating:
+                  type: integer
+                  minimum: 1
+                  maximum: 5
+                facilityRating:
+                  type: integer
+                  minimum: 1
+                  maximum: 5
+                comment:
+                  type: string
+      responses:
+        '200':
+          description: Review updated
+        '401':
+          description: Unauthorized
+        '403':
+          description: Review not editable
+
+    delete:
+      tags: [Reviews]
+      summary: Delete review
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Review deleted
+        '401':
+          description: Unauthorized
+        '403':
+          description: Review not editable
+
+  /facilities/{facilityId}/reviews:
+    get:
+      tags: [Reviews]
+      summary: Get facility reviews
+      parameters:
+        - name: facilityId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: List of reviews
+
+  /doctors/{doctorId}/reviews:
+    get:
+      tags: [Reviews]
+      summary: Get doctor reviews
+      parameters:
+        - name: doctorId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: List of reviews
+
+  /complaints:
+    get:
+      tags: [Complaints]
+      summary: Get my complaints
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: List of complaints
+        '401':
+          description: Unauthorized
+
+    post:
+      tags: [Complaints]
+      summary: File complaint
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateComplaintRequest'
+      responses:
+        '201':
+          description: Complaint filed
+        '401':
+          description: Unauthorized
+
+  /complaints/{id}:
+    get:
+      tags: [Complaints]
+      summary: Get complaint details
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Complaint details
+        '401':
+          description: Unauthorized
+        '404':
+          description: Complaint not found
+
+  /notifications:
+    get:
+      tags: [Notifications]
+      summary: Get notifications
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: unread_only
+          in: query
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: List of notifications
+        '401':
+          description: Unauthorized
+
+  /notifications/{id}/read:
+    patch:
+      tags: [Notifications]
+      summary: Mark notification as read
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Notification marked as read
+        '401':
+          description: Unauthorized
+
+  /notifications/read-all:
+    patch:
+      tags: [Notifications]
+      summary: Mark all notifications as read
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: All notifications marked as read
+        '401':
+          description: Unauthorized
+
+  /notifications/unread-count:
+    get:
+      tags: [Notifications]
+      summary: Get unread notification count
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Unread count
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: integer
+
+  /device-tokens:
+    post:
+      tags: [Notifications]
+      summary: Register FCM device token
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceTokenRequest'
+      responses:
+        '200':
+          description: Device token registered
+        '401':
+          description: Unauthorized
+
+  /reference/regions:
+    get:
+      tags: [Reference]
+      summary: Get all regions
+      responses:
+        '200':
+          description: List of regions
+
+  /reference/cities:
+    get:
+      tags: [Reference]
+      summary: Get cities (optionally filtered by region)
+      parameters:
+        - name: region_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: List of cities
+
+  /reference/specialties:
+    get:
+      tags: [Reference]
+      summary: Get all specialties
+      responses:
+        '200':
+          description: List of specialties
+
+  /admin/facilities:
+    get:
+      tags: [Admin]
+      summary: List facilities for admin review
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of facilities
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+
+  /admin/doctors:
+    get:
+      tags: [Admin]
+      summary: List doctors for admin review
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of doctors
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+
+  /admin/users:
+    get:
+      tags: [Admin]
+      summary: List users
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of users
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+
+  /admin/reference:
+    post:
+      tags: [Admin]
+      summary: Manage reference data (regions, cities, specialties)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Reference data updated
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+
+  /admin/audit-logs:
+    get:
+      tags: [Admin]
+      summary: Get audit logs
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Audit logs
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+
+  /facility-admin/facility:
+    get:
+      tags: [Facility Admin]
+      summary: Get managed facility details
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Facility details
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+
+  /facility-admin/departments:
+    get:
+      tags: [Facility Admin]
+      summary: Manage facility departments
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Departments list
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+
+  /facility-admin/doctors:
+    get:
+      tags: [Facility Admin]
+      summary: Manage facility doctors
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Doctors list
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+
+  /facility-admin/hours:
+    get:
+      tags: [Facility Admin]
+      summary: Manage facility hours
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Facility hours
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+
+  /facility-admin/closures:
+    get:
+      tags: [Facility Admin]
+      summary: Manage facility closures
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Closures list
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+
+  /facility-admin/overview:
+    get:
+      tags: [Facility Admin]
+      summary: Get facility overview/stats
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Overview statistics
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+
+  /facility-admin/appointments:
+    get:
+      tags: [Facility Admin]
+      summary: Get facility appointments
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: date_from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: date_to
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Appointments list
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+
+  /doctor/profile:
+    get:
+      tags: [Doctor]
+      summary: Get doctor profile
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Doctor profile
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+
+    patch:
+      tags: [Doctor]
+      summary: Update doctor profile
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Profile updated
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+
+  /doctor/overview:
+    get:
+      tags: [Doctor]
+      summary: Get doctor dashboard overview
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Overview statistics
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+
+  /doctor/availability:
+    get:
+      tags: [Doctor]
+      summary: Manage availability slots
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Availability list
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+
+  /doctor/time-off:
+    get:
+      tags: [Doctor]
+      summary: Manage time-off
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Time-off list
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+
+  /doctor/appointments:
+    get:
+      tags: [Doctor]
+      summary: Get doctor appointments
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: date_from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: date_to
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Appointments list
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden

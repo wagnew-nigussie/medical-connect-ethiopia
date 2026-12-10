@@ -1,10 +1,7 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-
-import '../../../app/routes.dart';
 import '../../../core/storage/secure_storage.dart';
+import '../../../../app/routes.dart';
 
 class SplashView extends StatefulWidget {
   const SplashView({super.key});
@@ -13,51 +10,117 @@ class SplashView extends StatefulWidget {
   State<SplashView> createState() => _SplashViewState();
 }
 
-class _SplashViewState extends State<SplashView> {
-  Timer? _timer;
+class _SplashViewState extends State<SplashView> with SingleTickerProviderStateMixin {
+  late AnimationController _animationController;
+  late Animation<double> _fadeAnimation;
+  late Animation<double> _scaleAnimation;
 
   @override
   void initState() {
     super.initState();
-    _timer = Timer(const Duration(milliseconds: 800), () async {
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 1500),
+      vsync: this,
+    );
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
+    );
+    _scaleAnimation = Tween<double>(begin: 0.8, end: 1.0).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.elasticOut),
+    );
+    _animationController.forward();
+    _navigate();
+  }
+
+  Future<void> _navigate() async {
+    await Future.delayed(const Duration(seconds: 3));
+    if (!mounted) return;
+    final loggedIn = await SecureStorage.isOnboardingComplete();
+    if (!mounted) return;
+    if (loggedIn) {
+      final hasTokens = await SecureStorage.isLoggedIn();
       if (!mounted) return;
-      try {
-        final token = await SecureStorage.getAccessToken();
-        Get.offAllNamed(token == null || token.isEmpty ? AppRoutes.login : AppRoutes.home);
-      } catch (_) {
-        Get.offAllNamed(AppRoutes.login);
+      if (hasTokens) {
+        Get.offAllNamed(Routes.home);
+      } else {
+        Get.offAllNamed(Routes.login);
       }
-    });
+    } else {
+      Get.offAllNamed(Routes.login);
+    }
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _animationController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      backgroundColor: scheme.primary,
+      backgroundColor: const Color(0xFF006D77),
       body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.local_hospital_rounded, size: 72, color: scheme.onPrimary),
-            const SizedBox(height: 16),
-            Text(
-              'Medical Connect Ethiopia',
-              style: TextStyle(
-                color: scheme.onPrimary,
-                fontSize: 20,
-                fontWeight: FontWeight.w600,
+        child: AnimatedBuilder(
+          animation: _animationController,
+          builder: (context, child) {
+            return FadeTransition(
+              opacity: _fadeAnimation,
+              child: ScaleTransition(
+                scale: _scaleAnimation,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      width: 120,
+                      height: 120,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(30),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.2),
+                            blurRadius: 20,
+                            offset: const Offset(0, 10),
+                          ),
+                        ],
+                      ),
+                      child: const Icon(
+                        Icons.local_hospital,
+                        size: 60,
+                        color: Color(0xFF006D77),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    const Text(
+                      'Medical Connect\nEthiopia',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 32,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                        height: 1.2,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Your Healthcare Appointment Companion',
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: Colors.white70,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                    const SizedBox(height: 48),
+                    const CircularProgressIndicator(
+                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                      strokeWidth: 3,
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 24),
-            CircularProgressIndicator(color: scheme.onPrimary),
-          ],
+            );
+          },
         ),
       ),
     );

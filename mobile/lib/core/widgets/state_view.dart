@@ -1,109 +1,156 @@
 import 'package:flutter/material.dart';
 
-/// A small, reusable loading/empty/error/success state wrapper used by screens
-/// to keep feedback consistent and calm.
+enum StateType {
+  empty,
+  loading,
+  error,
+  success,
+}
+
 class StateView extends StatelessWidget {
+  final StateType state;
+  final String? message;
+  final String? buttonText;
+  final VoidCallback? onButtonPressed;
+  final IconData? icon;
+  final Widget? customWidget;
+
   const StateView({
     super.key,
-    required this.loading,
-    required this.error,
-    required this.isEmpty,
-    required this.child,
-    this.onRetry,
-    this.emptyTitle = 'Nothing here yet',
-    this.emptyMessage = 'There is no data to display right now.',
-    this.emptyIcon = Icons.inbox_outlined,
+    required this.state,
+    this.message,
+    this.buttonText,
+    this.onButtonPressed,
+    this.icon,
+    this.customWidget,
   });
-
-  final bool loading;
-  final String? error;
-  final bool isEmpty;
-  final Widget child;
-  final VoidCallback? onRetry;
-  final String emptyTitle;
-  final String emptyMessage;
-  final IconData emptyIcon;
 
   @override
   Widget build(BuildContext context) {
-    if (loading) {
-      return const Center(child: CircularProgressIndicator());
+    switch (state) {
+      case StateType.loading:
+        return _buildLoading();
+      case StateType.empty:
+        return _buildEmpty();
+      case StateType.error:
+        return _buildError();
+      case StateType.success:
+        return _buildSuccess();
     }
+  }
 
-    if (error != null && error!.isNotEmpty) {
-      final theme = Theme.of(context);
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.error_outline, size: 44, color: theme.colorScheme.error),
-              const SizedBox(height: 12),
-              Text(
-                'Something went wrong',
-                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 6),
-              Text(
-                error!,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              if (onRetry != null) ...[
-                const SizedBox(height: 16),
-                FilledButton.icon(
-                  onPressed: onRetry,
-                  icon: const Icon(Icons.refresh),
-                  label: const Text('Try again'),
-                ),
-              ],
-            ],
+  Widget _buildLoading() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const CircularProgressIndicator(),
+          if (message != null) ...[
+            const SizedBox(height: 16),
+            Text(
+              message!,
+              style: const TextStyle(fontSize: 16, color: Color(0xFF757575)),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmpty() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            icon ?? Icons.inbox_outlined,
+            size: 64,
+            color: const Color(0xFF9E9E9E),
           ),
-        ),
-      );
-    }
-
-    if (isEmpty) {
-      final theme = Theme.of(context);
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(emptyIcon, size: 44, color: theme.colorScheme.primary),
-              const SizedBox(height: 12),
-              Text(
-                emptyTitle,
-                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 6),
-              Text(
-                emptyMessage,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              if (onRetry != null) ...[
-                const SizedBox(height: 16),
-                OutlinedButton.icon(
-                  onPressed: onRetry,
-                  icon: const Icon(Icons.refresh),
-                  label: const Text('Refresh'),
-                ),
-              ],
-            ],
+          const SizedBox(height: 16),
+          Text(
+            message ?? 'No data available',
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w500,
+              color: Color(0xFF1C1B1F),
+            ),
+            textAlign: TextAlign.center,
           ),
-        ),
-      );
-    }
+          if (buttonText != null && onButtonPressed != null) ...[
+            const SizedBox(height: 24),
+            ElevatedButton(
+              onPressed: onButtonPressed,
+              child: Text(buttonText!),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 
-    return child;
+  Widget _buildError() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            icon ?? Icons.error_outline,
+            size: 64,
+            color: Colors.red,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            message ?? 'Something went wrong',
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w500,
+              color: Color(0xFF1C1B1F),
+            ),
+            textAlign: TextAlign.center,
+          ),
+          if (buttonText != null && onButtonPressed != null) ...[
+            const SizedBox(height: 24),
+            ElevatedButton(
+              onPressed: onButtonPressed,
+              child: Text(buttonText!),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSuccess() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            icon ?? Icons.check_circle_outline,
+            size: 64,
+            color: const Color(0xFF388E3C),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            message ?? 'Success',
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w500,
+              color: Color(0xFF1C1B1F),
+            ),
+            textAlign: TextAlign.center,
+          ),
+          if (buttonText != null && onButtonPressed != null) ...[
+            const SizedBox(height: 24),
+            ElevatedButton(
+              onPressed: onButtonPressed,
+              child: Text(buttonText!),
+            ),
+          ],
+        ],
+      ),
+    );
   }
 }

@@ -1,106 +1,285 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../../app/routes.dart';
+import '../controllers/appointments_controller.dart';
 
-import '../../../core/constants/endpoints.dart';
-import '../../../core/network/dio_client.dart';
-
-class AppointmentsView extends StatefulWidget {
+class AppointmentsView extends StatelessWidget {
   const AppointmentsView({super.key});
 
   @override
-  State<AppointmentsView> createState() => _AppointmentsViewState();
+  Widget build(BuildContext context) {
+    final appointmentsController = Get.find<AppointmentsController>();
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF5F5F5),
+      appBar: AppBar(
+        title: const Text('My Appointments'),
+        actions: [
+          PopupMenuButton<String>(
+            onSelected: (value) {
+              appointmentsController.setFilterStatus(value);
+            },
+            itemBuilder: (context) => [
+              const PopupMenuItem(value: '', child: Text('All')),
+              const PopupMenuItem(value: 'pending', child: Text('Pending')),
+              const PopupMenuItem(value: 'approved', child: Text('Approved')),
+              const PopupMenuItem(value: 'completed', child: Text('Completed')),
+              const PopupMenuItem(value: 'cancelled', child: Text('Cancelled')),
+              const PopupMenuItem(value: 'rejected', child: Text('Rejected')),
+            ],
+            child: const Padding(
+              padding: EdgeInsets.only(right: 16),
+              child: Icon(Icons.filter_list),
+            ),
+          ),
+        ],
+      ),
+      body: Obx(() {
+        if (appointmentsController.isLoading.value && appointmentsController.appointments.isEmpty) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        if (appointmentsController.appointments.isEmpty) {
+          return RefreshIndicator(
+            onRefresh: () => appointmentsController.loadAppointments(),
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              child: SizedBox(
+                height: MediaQuery.of(context).size.height * 0.7,
+                child: const Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.calendar_today, size: 64, color: Color(0xFF9E9E9E)),
+                      SizedBox(height: 16),
+                      Text(
+                        'No appointments yet',
+                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
+                      ),
+                      SizedBox(height: 8),
+                      Text(
+                        'Book your first appointment with a healthcare provider',
+                        style: TextStyle(color: Color(0xFF757575)),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        }
+
+        return RefreshIndicator(
+          onRefresh: () => appointmentsController.loadAppointments(),
+          child: ListView.builder(
+            padding: const EdgeInsets.all(16),
+            itemCount: appointmentsController.appointments.length + 
+                (appointmentsController.hasMore.value ? 1 : 0),
+            itemBuilder: (context, index) {
+              if (index == appointmentsController.appointments.length) {
+                if (appointmentsController.hasMore.value) {
+                  appointmentsController.loadAppointments(loadMore: true);
+                  return const Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Center(child: CircularProgressIndicator()),
+                  );
+                }
+                return const SizedBox.shrink();
+              }
+              final appointment = appointmentsController.appointments[index];
+              return _AppointmentCard(appointment: appointment, controller: appointmentsController);
+            },
+          ),
+        );
+      }),
+    );
+  }
 }
 
-class _AppointmentsViewState extends State<AppointmentsView> {
-  List<dynamic> _items = [];
-  bool _loading = true;
+class _AppointmentCard extends StatelessWidget {
+  final dynamic appointment;
+  final AppointmentsController controller;
 
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    setState(() => _loading = true);
-    try {
-      final response = await DioClient.dio.get(AppEndpoints.appointments);
-      final data = response.data['data'];
-      setState(() {
-        _items = data is Map
-            ? List<dynamic>.from(data['items'] ?? data['appointments'] ?? [])
-            : List<dynamic>.from(data ?? []);
-      });
-    } on DioException {
-      setState(() => _items = const []);
-    } finally {
-      if (mounted) setState(() => _loading = false);
-    }
-  }
+  const _AppointmentCard({required this.appointment, required this.controller});
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return SafeArea(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text('Appointments', style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
-                ),
-                IconButton.filledTonal(onPressed: _load, icon: const Icon(Icons.refresh)),
-              ],
-            ),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
           ),
-          Expanded(
-            child: RefreshIndicator(
-              onRefresh: _load,
-              child: _loading
-                  ? const Center(child: CircularProgressIndicator())
-                  : _items.isEmpty
-                      ? ListView(
-                          children: const [
-                            SizedBox(height: 120),
-                            Center(
-                              child: Column(
-                                children: [
-                                  Icon(Icons.event_available_outlined, size: 48),
-                                  SizedBox(height: 12),
-                                  Text('No appointments yet'),
-                                ],
+        ],
+      ),
+      child: InkWell(
+        onTap: () => Get.toNamed('/appointment-detail', arguments: {'id': appointment.id}),
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 4,
+                    height: 60,
+                    decoration: BoxDecoration(
+                      color: appointment.statusColor,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          appointment.doctorName,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF1C1B1F),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          appointment.facilityName,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            color: Color(0xFF757575),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.calendar_today,
+                              size: 14,
+                              color: Color(0xFF757575),
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              '${appointment.slotStart.day}/${appointment.slotStart.month}/${appointment.slotStart.year}',
+                              style: const TextStyle(
+                                fontSize: 14,
+                                color: Color(0xFF757575),
+                              ),
+                            ),
+                            const SizedBox(width: 16),
+                            const Icon(
+                              Icons.access_time,
+                              size: 14,
+                              color: Color(0xFF757575),
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              '${appointment.slotStart.hour.toString().padLeft(2, '0')}:${appointment.slotStart.minute.toString().padLeft(2, '0')} - ${appointment.slotEnd.hour.toString().padLeft(2, '0')}:${appointment.slotEnd.minute.toString().padLeft(2, '0')}',
+                              style: const TextStyle(
+                                fontSize: 14,
+                                color: Color(0xFF757575),
                               ),
                             ),
                           ],
-                        )
-                      : ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-                          itemCount: _items.length,
-                          separatorBuilder: (_, _) => const SizedBox(height: 10),
-                          itemBuilder: (_, index) {
-                            final item = _items[index] as Map;
-                            final status = item['status']?.toString() ?? 'pending';
-                            return Card(
-                              margin: EdgeInsets.zero,
-                              child: ListTile(
-                                contentPadding: const EdgeInsets.all(12),
-                                leading: CircleAvatar(
-                                  backgroundColor: theme.colorScheme.secondaryContainer,
-                                  child: const Icon(Icons.calendar_month),
-                                ),
-                                title: Text(item['doctor_name']?.toString() ?? item['facility_name']?.toString() ?? 'Appointment', style: const TextStyle(fontWeight: FontWeight.w800)),
-                                subtitle: Text(item['start_at']?.toString() ?? 'Time pending'),
-                                trailing: Chip(
-                                  label: Text(status, style: const TextStyle(fontSize: 12)),
-                                ),
-                              ),
-                            );
-                          },
                         ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: appointment.statusColor.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      appointment.statusDisplay,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: appointment.statusColor,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (appointment.statusDisplay == 'Pending' || appointment.statusDisplay == 'Approved') ...[
+                const SizedBox(height: 16),
+                const Divider(),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    if (appointment.canCancel)
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () => _showCancelDialog(context),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Colors.red,
+                            side: const BorderSide(color: Colors.red),
+                          ),
+                          child: const Text('Cancel'),
+                        ),
+                      ),
+                    if (appointment.canCancel && appointment.canReschedule)
+                      const SizedBox(width: 12),
+                    if (appointment.canReschedule)
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () {
+                            // Navigate to reschedule
+                          },
+                          child: const Text('Reschedule'),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showCancelDialog(BuildContext context) {
+    final reasonController = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Cancel Appointment'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Are you sure you want to cancel this appointment?'),
+            const SizedBox(height: 16),
+            TextField(
+              controller: reasonController,
+              decoration: const InputDecoration(
+                labelText: 'Reason (optional)',
+                hintText: 'Enter cancellation reason',
+              ),
+              maxLines: 3,
             ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(),
+            child: const Text('Keep Appointment'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              Get.back();
+              await controller.cancelAppointment(appointment.id, reason: reasonController.text.trim().isNotEmpty ? reasonController.text : null);
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            child: const Text('Cancel Appointment'),
           ),
         ],
       ),

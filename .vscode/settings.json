@@ -1,4 +1,14 @@
 {
-    "python.terminal.useEnvFile": true,
-    "cmake.sourceDirectory": "/home/wagnew/Downloads/medical-connect-ethiopia/mobile/linux"
+  "dart.flutterSdkPath": "/home/wagnew/development/flutter",
+  "dart.debugExternalPackageLibraries": true,
+  "dart.debugSdkLibraries": false,
+  "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit"
+  },
+  "files.associations": {
+    "*.yaml": "yaml"
+  },
+  "docker.defaultRegistryPath": "",
+  "terminal.integrated.defaultProfile.linux": "bash"
 }

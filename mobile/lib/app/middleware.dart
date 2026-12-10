@@ -28,7 +28,7 @@ class AuthMiddleware extends GetMiddleware {
       case 'sysadmin':
       case 'patient':
       default:
-        return AppRoutes.home;
+        return Routes.home;
     }
   }
 }
