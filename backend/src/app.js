@@ -14,18 +14,30 @@ const reviewsRoutes = require('./routes/reviews.routes');
 const complaintsRoutes = require('./routes/complaints.routes');
 const notificationsRoutes = require('./routes/notifications.routes');
 const adminRoutes = require('./routes/admin.routes');
+const facilityPublicRoutes = require('./routes/facility.routes');
+const facilityAdminRoutes = require('./routes/facilityAdmin.routes');
+const doctorRoutes = require('./routes/doctor.routes');
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
 
+if (env.trustProxy) {
+  app.set('trust proxy', 1);
+}
+
 app.use(helmet());
-app.use(cors());
+app.use(
+  cors({
+    origin: env.corsOrigins.length ? env.corsOrigins : true,
+    credentials: true,
+  })
+);
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 
 if (env.nodeEnv !== 'test') {
-  app.use(morgan('dev'));
+  app.use(morgan(env.isProduction ? 'combined' : 'dev'));
 }
 
 app.use('/api/v1', apiRateLimiter);
@@ -35,7 +47,7 @@ app.get('/api/v1/health', async (_req, res, next) => {
     await db.raw('SELECT 1 AS ok');
     res.status(200).json({
       success: true,
-      service: 'medical-connect-ethiopia-api',
+      service: env.appName,
       version: '1.0.0',
       env: env.nodeEnv,
       db: 'connected',
@@ -46,13 +58,28 @@ app.get('/api/v1/health', async (_req, res, next) => {
   }
 });
 
+app.get('/api/v1', (_req, res) => {
+  res.status(200).json({
+    success: true,
+    data: {
+      name: 'Medical Connect Ethiopia API',
+      version: 'v1',
+      docs: '/api/v1/docs',
+      health: '/api/v1/health',
+    },
+  });
+});
+
 app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1', facilityPublicRoutes);
 app.use('/api/v1', directoryRoutes);
 app.use('/api/v1/appointments', appointmentsRoutes);
 app.use('/api/v1/reviews', reviewsRoutes);
 app.use('/api/v1/complaints', complaintsRoutes);
 app.use('/api/v1/notifications', notificationsRoutes);
 app.use('/api/v1/admin', adminRoutes);
+app.use('/api/v1/facility-admin', facilityAdminRoutes);
+app.use('/api/v1/doctor', doctorRoutes);
 app.use('/api/v1/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 app.use(notFound);

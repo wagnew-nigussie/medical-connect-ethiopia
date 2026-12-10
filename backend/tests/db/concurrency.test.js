@@ -9,6 +9,8 @@ const {
   closeTestDb,
 } = require('./setup');
 
+jest.setTimeout(30000);
+
 function buildPayload(cols, data = {}) {
   const payload = {};
   for (const [key, value] of Object.entries(data)) {

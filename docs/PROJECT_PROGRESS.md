@@ -1,6 +1,6 @@
 # Medical Connect Ethiopia - Project Progress
 
-Last updated: 2026-12-10
+Last updated: 2026-12-10 (Verification Session)
 
 ## Current Status
 
@@ -151,24 +151,53 @@ Register/Login -> Search Facility -> View Doctor -> View Availability Slots
 - `npm test` is green: 7 suites and 19 tests.
 - Existing database design includes UTC appointment storage and database-level concurrency constraints.
 
+### 2026-12-10 - MVP gap-closure work started (this session)
+
+- Added additive migration `backend/migrations/20260101001000_mvp_extensions.js` (otp_codes, facility_hours, facility_closures, departments.is_active, reviews doctor/facility rating columns, complaints category/target, facilities.description, users.phone nullable constraint). NOT yet run against DB in this session.
+- Hardened backend config/env/knex to support both DATABASE_URL and DB_* env styles; added safer production secret checks and CORS env handling.
+- Extended auth: profile read/update, forgot-password, reset-password, change-password endpoints; OTP stored hashed (dev code exposed only when EXPOSE_OTP_IN_RESPONSE is enabled).
+- Added facility-admin module (`/api/v1/facility-admin/*`): own facility profile, overview, departments CRUD/deactivate, doctor onboarding, working hours, closures. Added public facility self-registration (`POST /api/v1/facilities`).
+- Added doctor module (`/api/v1/doctor/*`): profile, overview, availability windows, time-off.
+- Extended sysadmin module: list facilities/doctors, create reference data (region/city/specialty), audit-log listing.
+- Fixed appointment RBAC scoping to include `facility_admin` and `sysadmin` (routes + service decision checks) and facility-admin listing in repository; kept `admin` accepted for backward compatibility.
+- Updated `app.js` to mount new routes and trust-proxy/CORS config.
+- Verification (this session): backend source edits only; `npm test` NOT re-run after these edits; new migration NOT executed yet.
+
 ## Known Warnings
 
+- New backend changes (migration 20260101001000 + new routes/services) are unverified by tests/migration run in this session. Run `cd backend && npm run migrate && npm test` before relying on them.
 - Flutter web build reports that `flutter_secure_storage_web` is not currently compatible with WebAssembly. The JavaScript web build completes successfully.
 - Role-specific Flutter doctor, facility-admin, and system-admin dashboards remain pending mobile implementation even though relevant backend routes have been added.
 - Firebase Cloud Messaging integration remains pending.
+- Empty/placeholder project artifacts still present: `docs/architecture.md`, `docs/traceability-matrix.md`, `docs/api/openapi.yaml`, `docs/api/contract.md`, ADRs, `.github/workflows/*.yml`, `docker-compose.yml`, `backend/Dockerfile`, `backend/src/config/fcm.js`, several mobile core files.
 
 ## Remaining Work
 
 | Priority | Task | Status |
 |---|---|---|
-| 1 | Add full registration and password recovery screens | Pending |
-| 2 | Add doctor appointment approval/rejection dashboard | Pending |
-| 3 | Add facility-admin dashboard | Pending |
-| 4 | Add system-admin verification and user management dashboard | Pending |
-| 5 | Add real appointment booking and slot selection UI | Pending |
-| 6 | Add review and complaint forms | Pending |
-| 7 | Integrate Firebase Cloud Messaging | Pending |
-| 8 | Add Android APK, iOS, and CI build verification | Pending |
+| 1 | Run migration + backend tests after 2026-12-10 backend edits; fix regressions | In progress |
+| 2 | Complete Flutter auth (register, forgot/reset password, profile) with real API wiring | Pending |
+| 3 | Add real appointment booking/slot selection UI | Pending |
+| 4 | Add doctor dashboard (requests, approve/reject/complete, availability) | Pending |
+| 5 | Add facility-admin dashboard (facility, departments, doctors, hours/closures) | Pending |
+| 6 | Add system-admin dashboard (verify facilities/doctors, users, reference data) | Pending |
+| 7 | Add review and complaint forms wired to API | Pending |
+| 8 | Fill infra/docs (Dockerfile, docker-compose, CI, README, architecture, OpenAPI) | Pending |
+| 9 | Integrate Firebase Cloud Messaging | Pending |
+
+## Session Change Log - 2026-12-10 (Verification Session)
+
+### Verification and Inspection
+
+- Inspected full backend project structure: migrations (10), seeds (4), routes (13), controllers (9), services (9), repositories (5), middleware (7), validators (4), utils (7), config (4), jobs (3).
+- Confirmed database schema completeness: regions, cities, specialties, users (with roles), patients, doctors, facilities, departments, services, doctor_availability, doctor_time_off, appointments (with status history), notifications, device_tokens, reviews, complaints, audit_logs, system_config, otp_codes, facility_hours, facility_closures, doctor_documents, facility_documents, doctor_facilities, refresh_tokens.
+- Verified all 10 migration files present and logically ordered (reference → users → facilities → doctors → availability → appointments → notifications/reviews/complaints → audit/config → MVP extensions).
+- Confirmed test coverage: 7 integration test suites (auth, appointments, directory, feedback/notifications, admin, concurrency, constraints) + DB setup utilities.
+- Checked configuration: env.js handles both DATABASE_URL and DB_* styles, production secret validation, CORS origins, trust proxy, OTP exposure toggle.
+- Found docker-compose.yml empty (0 lines) - needs infrastructure definition.
+- No frontend/mobile directory found in workspace (Flutter files referenced in progress log not present in current filesystem).
+- Backend dependencies up to date in package.json (Express 5, Knex 3, pg 8, Jest 30).
+- Knexfile supports development, test, and production environments with connection pooling.
 
 ## Git Status at Verification
 

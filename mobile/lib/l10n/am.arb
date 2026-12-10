@@ -1,0 +1,18 @@
+{
+  "@@locale": "am",
+  "appTitle": "ሜዲካል ኮኔክት ኢትዮጵያ",
+  "login": "ግባ",
+  "logout": "ውጣ",
+  "register": "መለያ ፍጠር",
+  "emailOrPhone": "ስልክ ወይም ኢሜይል",
+  "password": "የይለፍ ቃል",
+  "home": "መነሻ",
+  "directory": "ማውጫ",
+  "appointments": "ቀጠሮዎች",
+  "notifications": "ማሳወቂያዎች",
+  "profile": "መገለጫ",
+  "bookAppointment": "ቀጠሮ ያስይዙ",
+  "cancel": "ሰርዝ",
+  "confirm": "አረጋግጥ",
+  "retry": "እንደገና ይሞክሩ"
+}

@@ -1,0 +1,18 @@
+{
+  "@@locale": "en",
+  "appTitle": "Medical Connect Ethiopia",
+  "login": "Sign in",
+  "logout": "Sign out",
+  "register": "Create account",
+  "emailOrPhone": "Phone or email",
+  "password": "Password",
+  "home": "Home",
+  "directory": "Directory",
+  "appointments": "Appointments",
+  "notifications": "Notifications",
+  "profile": "Profile",
+  "bookAppointment": "Book appointment",
+  "cancel": "Cancel",
+  "confirm": "Confirm",
+  "retry": "Try again"
+}

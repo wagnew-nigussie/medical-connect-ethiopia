@@ -1,3 +1,4 @@
 {
-    "python.terminal.useEnvFile": true
+    "python.terminal.useEnvFile": true,
+    "cmake.sourceDirectory": "/home/wagnew/Downloads/medical-connect-ethiopia/mobile/linux"
 }

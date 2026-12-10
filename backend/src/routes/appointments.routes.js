@@ -21,7 +21,7 @@ router.use(authenticate);
 router.get('/', listAppointmentsValidator, validate, appointmentsController.list);
 router.post(
   '/',
-  authorizeRoles('patient', 'admin'),
+  authorizeRoles('patient', 'sysadmin', 'admin'),
   createAppointmentValidator,
   validate,
   appointmentsController.create
@@ -29,14 +29,14 @@ router.post(
 router.get('/:id', appointmentIdParamValidator, validate, appointmentsController.getById);
 router.patch(
   '/:id/confirm',
-  authorizeRoles('doctor', 'admin'),
+  authorizeRoles('doctor', 'facility_admin', 'sysadmin', 'admin'),
   appointmentIdParamValidator,
   validate,
   appointmentsController.confirm
 );
 router.patch(
   '/:id/reject',
-  authorizeRoles('doctor', 'admin'),
+  authorizeRoles('doctor', 'facility_admin', 'sysadmin', 'admin'),
   reasonBodyValidator,
   validate,
   appointmentsController.reject
@@ -49,14 +49,14 @@ router.patch(
 );
 router.patch(
   '/:id/complete',
-  authorizeRoles('doctor', 'admin'),
+  authorizeRoles('doctor', 'facility_admin', 'sysadmin', 'admin'),
   appointmentIdParamValidator,
   validate,
   appointmentsController.complete
 );
 router.patch(
   '/:id/no-show',
-  authorizeRoles('doctor', 'admin'),
+  authorizeRoles('doctor', 'facility_admin', 'sysadmin', 'admin'),
   appointmentIdParamValidator,
   validate,
   appointmentsController.noShow

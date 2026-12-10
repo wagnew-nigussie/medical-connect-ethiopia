@@ -1,0 +1,17 @@
+node_modules
+npm-debug.log
+Dockerfile
+.dockerignore
+.env
+.env.*
+!.env.example
+coverage
+.git
+.gitignore
+tests
+*.md
+.DS_Store
+tmp
+logs
+dist
+build
