@@ -92,16 +92,22 @@ class DioClient {
         }
         return handler.next(response);
       },
-      onError: (DioException error, handler) {
-        if (kDebugMode) {
-          print('❌ ERROR[${error.response?.statusCode}] => ${error.requestOptions.uri}');
-          print('Message: ${error.message}');
-          if (error.response?.data != null) {
-            print('Error Data: ${error.response?.data}');
-          }
-        }
-        return handler.next(error);
-      },
+     
+onError: (DioException error, handler) {
+  if (kDebugMode) {
+    print('========== DIO NETWORK ERROR ==========');
+    print('URL: ${error.requestOptions.uri}');
+    print('TYPE: ${error.type}');
+    print('MESSAGE: ${error.message}');
+    print('ERROR: ${error.error}');
+    print('RESPONSE: ${error.response?.data}');
+    print('STATUS: ${error.response?.statusCode}');
+    print('STACK TRACE: ${error.stackTrace}');
+    print('========================================');
+  }
+  return handler.next(error);
+},
+
     );
   }
 

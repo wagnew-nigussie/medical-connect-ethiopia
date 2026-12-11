@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+
 import '../modules/auth/views/splash_view.dart';
 import '../modules/auth/views/login_view.dart';
 import '../modules/auth/views/register_view.dart';
@@ -46,11 +47,7 @@ class Routes {
       page: () => const SplashView(),
       binding: AuthBinding(),
     ),
-    GetPage(
-      name: login,
-      page: () => const LoginView(),
-      binding: AuthBinding(),
-    ),
+    GetPage(name: login, page: () => const LoginView(), binding: AuthBinding()),
     GetPage(
       name: register,
       page: () => const RegisterView(),
@@ -66,11 +63,7 @@ class Routes {
       page: () => const ResetPasswordView(),
       binding: AuthBinding(),
     ),
-    GetPage(
-      name: home,
-      page: () => const HomeView(),
-      binding: HomeBinding(),
-    ),
+    GetPage(name: home, page: () => const HomeView(), binding: HomeBinding()),
     GetPage(
       name: directory,
       page: () => const DirectoryView(),
@@ -96,6 +89,8 @@ class Routes {
       page: () => BookAppointmentView(
         doctorId: Get.parameters['doctorId']!,
         facilityId: Get.parameters['facilityId']!,
+        date: Get.parameters['date']!,
+        slotStart: Get.parameters['slotStart']!,
       ),
       binding: AppointmentsBinding(),
     ),

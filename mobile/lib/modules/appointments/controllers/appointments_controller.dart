@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+
 import '../../../../data/repositories/appointments_repository.dart';
 import '../../../../data/repositories/directory_repository.dart';
 import '../../../data/models/appointment.dart';
@@ -19,7 +20,7 @@ class AppointmentsController extends GetxController {
   final RxInt currentPage = 1.obs;
   final RxBool hasMore = true.obs;
   final RxList<Appointment> appointments = <Appointment>[].obs;
-  
+
   // Booking flow
   final RxString bookingDoctorId = ''.obs;
   final RxString bookingFacilityId = ''.obs;
@@ -27,7 +28,7 @@ class AppointmentsController extends GetxController {
   final Rx<DateTime?> selectedDate = Rx<DateTime?>(null);
   final Rx<Slot?> selectedSlot = Rx<Slot?>(null);
   final RxString bookingReason = ''.obs;
-  
+
   // Appointment detail
   final Rx<Appointment?> selectedAppointment = Rx<Appointment?>(null);
 
@@ -39,7 +40,7 @@ class AppointmentsController extends GetxController {
 
   Future<void> loadAppointments({bool loadMore = false}) async {
     if (isLoading.value) return;
-    
+
     isLoading.value = true;
     errorMessage.value = '';
 
@@ -104,7 +105,8 @@ class AppointmentsController extends GetxController {
     selectedSlot.value = null;
 
     try {
-      final dateStr = '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+      final dateStr =
+          '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
       final response = await _appointmentsRepository.getAvailableSlots(
         doctorId: doctorId,
         facilityId: facilityId,
@@ -135,13 +137,15 @@ class AppointmentsController extends GetxController {
         facilityId: bookingFacilityId.value,
         slotStart: selectedSlot.value!.slotStart,
         slotEnd: selectedSlot.value!.slotEnd,
-        reasonForVisit: bookingReason.value.isNotEmpty ? bookingReason.value : null,
+        reasonForVisit: bookingReason.value.isNotEmpty
+            ? bookingReason.value
+            : null,
       );
 
       if (response.success && response.data != null) {
         selectedAppointment.value = response.data;
-        await loadAppointments();
         isLoading.value = false;
+        await loadAppointments();
         return true;
       } else {
         errorMessage.value = response.message ?? 'Booking failed';
@@ -160,7 +164,10 @@ class AppointmentsController extends GetxController {
     errorMessage.value = '';
 
     try {
-      final response = await _appointmentsRepository.cancelAppointment(id: id, reason: reason);
+      final response = await _appointmentsRepository.cancelAppointment(
+        id: id,
+        reason: reason,
+      );
       if (response.success) {
         await loadAppointments();
         isLoading.value = false;
@@ -237,7 +244,10 @@ class AppointmentsController extends GetxController {
     errorMessage.value = '';
 
     try {
-      final response = await _appointmentsRepository.rejectAppointment(id: id, reason: reason);
+      final response = await _appointmentsRepository.rejectAppointment(
+        id: id,
+        reason: reason,
+      );
       if (response.success) {
         await loadAppointments();
         isLoading.value = false;
@@ -300,7 +310,7 @@ class AppointmentsController extends GetxController {
 
   Future<void> loadDoctorAppointments({bool loadMore = false}) async {
     if (isLoading.value) return;
-    
+
     isLoading.value = true;
     errorMessage.value = '';
 
@@ -338,7 +348,7 @@ class AppointmentsController extends GetxController {
 
   Future<void> loadFacilityAppointments({bool loadMore = false}) async {
     if (isLoading.value) return;
-    
+
     isLoading.value = true;
     errorMessage.value = '';
 

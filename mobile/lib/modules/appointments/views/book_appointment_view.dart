@@ -1,40 +1,77 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../../app/routes.dart';
+import '../../../data/models/slot.dart';
 import '../controllers/appointments_controller.dart';
 
-class BookAppointmentView extends StatelessWidget {
+class BookAppointmentView extends StatefulWidget {
   final String doctorId;
   final String facilityId;
+  final String date;
+  final String slotStart;
 
   const BookAppointmentView({
     super.key,
     required this.doctorId,
     required this.facilityId,
+    required this.date,
+    required this.slotStart,
   });
 
   @override
-  Widget build(BuildContext context) {
-    final appointmentsController = Get.find<AppointmentsController>();
+  State<BookAppointmentView> createState() => _BookAppointmentViewState();
+}
 
+class _BookAppointmentViewState extends State<BookAppointmentView> {
+  late final AppointmentsController appointmentsController;
+
+  @override
+  void initState() {
+    super.initState();
+    appointmentsController = Get.find<AppointmentsController>();
+    _loadSelectedSlots();
+  }
+
+  Future<void> _loadSelectedSlots() async {
+    appointmentsController.clearBookingState();
+
+    await appointmentsController.loadAvailableSlots(
+      doctorId: widget.doctorId,
+      facilityId: widget.facilityId,
+      date: DateTime.parse(widget.date),
+    );
+
+    final selectedStart = DateTime.parse(widget.slotStart);
+
+    for (final Slot slot in appointmentsController.availableSlots) {
+      if (slot.isAvailable && slot.slotStart.isAtSameMomentAs(selectedStart)) {
+        appointmentsController.selectedSlot.value = slot;
+        break;
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
-      appBar: AppBar(
-        title: const Text('Book Appointment'),
-      ),
+      appBar: AppBar(title: const Text('Book Appointment')),
       body: Obx(() {
-        if (appointmentsController.isLoading.value && appointmentsController.availableSlots.isEmpty) {
+        if (appointmentsController.isLoading.value &&
+            appointmentsController.availableSlots.isEmpty) {
           return const Center(child: CircularProgressIndicator());
         }
+
+        final selectedSlot = appointmentsController.selectedSlot.value;
 
         return SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Booking info
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -53,27 +90,30 @@ class BookAppointmentView extends StatelessWidget {
                   children: [
                     const Text(
                       'Booking Details',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     const SizedBox(height: 12),
-                    _InfoRow(label: 'Doctor', value: appointmentsController.selectedSlot.value?.doctorId ?? 'Loading...'),
-                    _InfoRow(label: 'Facility', value: appointmentsController.selectedSlot.value?.facilityId ?? 'Loading...'),
-                    if (appointmentsController.selectedSlot.value != null) ...[
+                    _InfoRow(label: 'Doctor ID', value: widget.doctorId),
+                    _InfoRow(label: 'Facility ID', value: widget.facilityId),
+                    if (selectedSlot != null) ...[
                       _InfoRow(
                         label: 'Date',
-                        value: '${appointmentsController.selectedSlot.value!.slotStart.day}/${appointmentsController.selectedSlot.value!.slotStart.month}/${appointmentsController.selectedSlot.value!.slotStart.year}',
+                        value:
+                            '${selectedSlot.slotStart.day}/${selectedSlot.slotStart.month}/${selectedSlot.slotStart.year}',
                       ),
                       _InfoRow(
                         label: 'Time',
-                        value: '${appointmentsController.selectedSlot.value!.slotStart.hour.toString().padLeft(2, '0')}:${appointmentsController.selectedSlot.value!.slotStart.minute.toString().padLeft(2, '0')} - ${appointmentsController.selectedSlot.value!.slotEnd.hour.toString().padLeft(2, '0')}:${appointmentsController.selectedSlot.value!.slotEnd.minute.toString().padLeft(2, '0')}',
+                        value:
+                            '${selectedSlot.slotStart.hour.toString().padLeft(2, '0')}:${selectedSlot.slotStart.minute.toString().padLeft(2, '0')} - ${selectedSlot.slotEnd.hour.toString().padLeft(2, '0')}:${selectedSlot.slotEnd.minute.toString().padLeft(2, '0')}',
                       ),
                     ],
                   ],
                 ),
               ),
               const SizedBox(height: 24),
-
-              // Time slots
               const Text(
                 'Available Time Slots',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
@@ -88,7 +128,9 @@ class BookAppointmentView extends StatelessWidget {
                     border: Border.all(color: const Color(0xFFE0E0E0)),
                   ),
                   child: const Center(
-                    child: Text('No available slots. Please select another date.'),
+                    child: Text(
+                      'No available slots. Please select another date.',
+                    ),
                   ),
                 )
               else
@@ -96,32 +138,45 @@ class BookAppointmentView extends StatelessWidget {
                   spacing: 12,
                   runSpacing: 12,
                   children: appointmentsController.availableSlots.map((slot) {
-                    final isSelected = appointmentsController.selectedSlot.value?.slotStart == slot.slotStart;
+                    final isSelected =
+                        selectedSlot?.slotStart.isAtSameMomentAs(
+                          slot.slotStart,
+                        ) ??
+                        false;
+
                     return GestureDetector(
-                      onTap: slot.isAvailable ? () {
-                        appointmentsController.selectedSlot.value = slot;
-                      } : null,
+                      onTap: slot.isAvailable
+                          ? () {
+                              appointmentsController.selectedSlot.value = slot;
+                            }
+                          : null,
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 200),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
                         decoration: BoxDecoration(
-                          color: isSelected ? const Color(0xFF006D77) : (slot.isAvailable ? Colors.white : const Color(0xFFF5F5F5)),
+                          color: isSelected
+                              ? const Color(0xFF006D77)
+                              : (slot.isAvailable
+                                    ? Colors.white
+                                    : const Color(0xFFF5F5F5)),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                            color: isSelected ? const Color(0xFF006D77) : (slot.isAvailable ? const Color(0xFFE0E0E0) : const Color(0xFFE0E0E0)),
+                            color: isSelected
+                                ? const Color(0xFF006D77)
+                                : const Color(0xFFE0E0E0),
                           ),
-                          boxShadow: slot.isAvailable && !isSelected ? [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.05),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
-                            ),
-                          ] : null,
                         ),
                         child: Text(
                           '${slot.slotStart.hour.toString().padLeft(2, '0')}:${slot.slotStart.minute.toString().padLeft(2, '0')} - ${slot.slotEnd.hour.toString().padLeft(2, '0')}:${slot.slotEnd.minute.toString().padLeft(2, '0')}',
                           style: TextStyle(
-                            color: isSelected ? Colors.white : (slot.isAvailable ? const Color(0xFF1C1B1F) : const Color(0xFF9E9E9E)),
+                            color: isSelected
+                                ? Colors.white
+                                : (slot.isAvailable
+                                      ? const Color(0xFF1C1B1F)
+                                      : const Color(0xFF9E9E9E)),
                             fontWeight: FontWeight.w500,
                             fontSize: 14,
                           ),
@@ -131,8 +186,6 @@ class BookAppointmentView extends StatelessWidget {
                   }).toList(),
                 ),
               const SizedBox(height: 24),
-
-              // Reason for visit
               const Text(
                 'Reason for Visit (Optional)',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
@@ -147,33 +200,39 @@ class BookAppointmentView extends StatelessWidget {
                 },
               ),
               const SizedBox(height: 32),
+              Obx(
+                () => PrimaryButton(
+                  text: appointmentsController.selectedSlot.value == null
+                      ? 'Select a time slot'
+                      : 'Book Appointment',
+                  isLoading: appointmentsController.isLoading.value,
+                  onPressed: appointmentsController.selectedSlot.value == null
+                      ? null
+                      : () async {
+                          final success = await appointmentsController
+                              .bookAppointment();
 
-              // Book button
-              Obx(() => PrimaryButton(
-                text: appointmentsController.selectedSlot.value == null ? 'Select a time slot' : 'Book Appointment',
-                isLoading: appointmentsController.isLoading.value,
-                onPressed: appointmentsController.selectedSlot.value == null ? null : () async {
-                  final success = await appointmentsController.bookAppointment();
-                  if (success) {
-                    Get.offAllNamed(Routes.appointments);
-                    Get.snackbar(
-                      'Success',
-                      'Appointment booked successfully',
-                      snackPosition: SnackPosition.BOTTOM,
-                      backgroundColor: Colors.green,
-                      colorText: Colors.white,
-                    );
-                  } else {
-                    Get.snackbar(
-                      'Error',
-                      appointmentsController.errorMessage.value,
-                      snackPosition: SnackPosition.BOTTOM,
-                      backgroundColor: Colors.red,
-                      colorText: Colors.white,
-                    );
-                  }
-                },
-              )),
+                          if (success) {
+                            Get.offAllNamed(Routes.appointments);
+                            Get.snackbar(
+                              'Success',
+                              'Appointment booked successfully',
+                              snackPosition: SnackPosition.BOTTOM,
+                              backgroundColor: Colors.green,
+                              colorText: Colors.white,
+                            );
+                          } else {
+                            Get.snackbar(
+                              'Error',
+                              appointmentsController.errorMessage.value,
+                              snackPosition: SnackPosition.BOTTOM,
+                              backgroundColor: Colors.red,
+                              colorText: Colors.white,
+                            );
+                          }
+                        },
+                ),
+              ),
             ],
           ),
         );
@@ -196,7 +255,7 @@ class _InfoRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: 80,
+            width: 100,
             child: Text(
               label,
               style: const TextStyle(

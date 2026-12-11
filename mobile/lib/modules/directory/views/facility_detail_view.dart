@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import '../../../core/theme/app_theme.dart';
 import '../../../../app/routes.dart';
 import '../controllers/directory_controller.dart';
@@ -21,7 +22,8 @@ class FacilityDetailView extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
       body: Obx(() {
-        if (directoryController.isLoading.value && directoryController.selectedFacility.value == null) {
+        if (directoryController.isLoading.value &&
+            directoryController.selectedFacility.value == null) {
           return const Center(child: CircularProgressIndicator());
         }
 
@@ -69,9 +71,12 @@ class FacilityDetailView extends StatelessWidget {
                                   ),
                                 ),
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 6,
+                                  ),
                                   decoration: BoxDecoration(
-                                    color: facility.isVerified 
+                                    color: facility.isVerified
                                         ? Colors.green.withOpacity(0.2)
                                         : Colors.orange.withOpacity(0.2),
                                     borderRadius: BorderRadius.circular(20),
@@ -79,7 +84,9 @@ class FacilityDetailView extends StatelessWidget {
                                   child: Text(
                                     facility.statusDisplay,
                                     style: TextStyle(
-                                      color: facility.isVerified ? Colors.green : Colors.orange,
+                                      color: facility.isVerified
+                                          ? Colors.green
+                                          : Colors.orange,
                                       fontWeight: FontWeight.w600,
                                       fontSize: 12,
                                     ),
@@ -90,11 +97,18 @@ class FacilityDetailView extends StatelessWidget {
                             const SizedBox(height: 8),
                             Row(
                               children: [
-                                const Icon(Icons.location_on, color: Colors.white70, size: 16),
+                                const Icon(
+                                  Icons.location_on,
+                                  color: Colors.white70,
+                                  size: 16,
+                                ),
                                 const SizedBox(width: 4),
                                 Text(
                                   '${facility.address}, ${facility.cityName}, ${facility.regionName}',
-                                  style: const TextStyle(color: Colors.white70, fontSize: 14),
+                                  style: const TextStyle(
+                                    color: Colors.white70,
+                                    fontSize: 14,
+                                  ),
                                 ),
                               ],
                             ),
@@ -102,11 +116,18 @@ class FacilityDetailView extends StatelessWidget {
                               const SizedBox(height: 4),
                               Row(
                                 children: [
-                                  const Icon(Icons.phone, color: Colors.white70, size: 16),
+                                  const Icon(
+                                    Icons.phone,
+                                    color: Colors.white70,
+                                    size: 16,
+                                  ),
                                   const SizedBox(width: 4),
                                   Text(
                                     facility.phone!,
-                                    style: const TextStyle(color: Colors.white70, fontSize: 14),
+                                    style: const TextStyle(
+                                      color: Colors.white70,
+                                      fontSize: 14,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -126,19 +147,27 @@ class FacilityDetailView extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // About section
-                    if (facility.description != null && facility.description!.isNotEmpty) ...[
+                    if (facility.description != null &&
+                        facility.description!.isNotEmpty) ...[
                       const Text(
                         'About',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                       const SizedBox(height: 8),
                       Text(
                         facility.description!,
-                        style: const TextStyle(fontSize: 14, color: Color(0xFF4A4A4A), height: 1.5),
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: Color(0xFF4A4A4A),
+                          height: 1.5,
+                        ),
                       ),
                       const SizedBox(height: 24),
                     ],
-                    
+
                     // Departments
                     Obx(() {
                       if (directoryController.facilityDepartments.isEmpty) {
@@ -152,7 +181,10 @@ class FacilityDetailView extends StatelessWidget {
                             children: [
                               const Text(
                                 'Departments',
-                                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ],
                           ),
@@ -160,23 +192,28 @@ class FacilityDetailView extends StatelessWidget {
                           ListView.builder(
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
-                            itemCount: directoryController.facilityDepartments.length,
+                            itemCount:
+                                directoryController.facilityDepartments.length,
                             itemBuilder: (context, index) {
-                              final dept = directoryController.facilityDepartments[index];
+                              final dept = directoryController
+                                  .facilityDepartments[index];
                               return Container(
                                 margin: const EdgeInsets.only(bottom: 8),
                                 padding: const EdgeInsets.all(16),
                                 decoration: BoxDecoration(
                                   color: Colors.white,
                                   borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(color: const Color(0xFFE0E0E0)),
+                                  border: Border.all(
+                                    color: const Color(0xFFE0E0E0),
+                                  ),
                                 ),
                                 child: Row(
                                   children: [
                                     Container(
                                       padding: const EdgeInsets.all(12),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFF006D77).withOpacity(0.1),
+                                        color: const Color(0xFF006D77)
+                                            .withOpacity(0.1),
                                         borderRadius: BorderRadius.circular(12),
                                       ),
                                       child: const Icon(
@@ -187,7 +224,8 @@ class FacilityDetailView extends StatelessWidget {
                                     const SizedBox(width: 16),
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Text(
                                             dept['name'] ?? '',
@@ -218,14 +256,17 @@ class FacilityDetailView extends StatelessWidget {
                         ],
                       );
                     }),
-                    
+
                     // Doctors
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text(
                           'Doctors',
-                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                         TextButton(
                           onPressed: () {
@@ -246,7 +287,9 @@ class FacilityDetailView extends StatelessWidget {
                             border: Border.all(color: const Color(0xFFE0E0E0)),
                           ),
                           child: const Center(
-                            child: Text('No doctors available at this facility'),
+                            child: Text(
+                              'No doctors available at this facility',
+                            ),
                           ),
                         );
                       }
@@ -284,7 +327,9 @@ class _DoctorListItem extends StatelessWidget {
         border: Border.all(color: const Color(0xFFE0E0E0)),
       ),
       child: InkWell(
-        onTap: () => Get.toNamed('/doctor-detail', arguments: {'id': doctor.id}),
+        onTap: () => Get.toNamed(
+          '${Routes.doctorDetail}?id=${Uri.encodeQueryComponent(doctor.id)}',
+        ),
         borderRadius: BorderRadius.circular(12),
         child: Row(
           children: [
@@ -342,7 +387,7 @@ class _DoctorListItem extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: doctor.isVerified 
+                color: doctor.isVerified
                     ? const Color(0xFF388E3C).withOpacity(0.1)
                     : const Color(0xFFF57C00).withOpacity(0.1),
                 borderRadius: BorderRadius.circular(10),
@@ -352,7 +397,7 @@ class _DoctorListItem extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
-                  color: doctor.isVerified 
+                  color: doctor.isVerified
                       ? const Color(0xFF388E3C)
                       : const Color(0xFFF57C00),
                 ),

@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../../app/routes.dart';
 import '../controllers/home_controller.dart';
-
+import '../../auth/controllers/auth_controller.dart';
 class HomeView extends StatelessWidget {
   const HomeView({super.key});
 
@@ -21,39 +21,65 @@ class HomeView extends StatelessWidget {
     ];
 
     return Scaffold(
-      body: Obx(() => pages[currentIndex.value]),
-      bottomNavigationBar: Obx(() => NavigationBar(
-        selectedIndex: currentIndex.value,
-        onDestinationSelected: (index) => currentIndex.value = index,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Home',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.search_outlined),
-            selectedIcon: Icon(Icons.search),
-            label: 'Directory',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.calendar_today_outlined),
-            selectedIcon: Icon(Icons.calendar_today),
-            label: 'Appointments',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.notifications_outlined),
-            selectedIcon: Icon(Icons.notifications),
-            label: 'Notifications',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
-            label: 'Profile',
-          ),
-        ],
-      )),
-    );
+  appBar: AppBar(
+    title: Obx(() {
+      const titles = [
+        'Home',
+        'Directory',
+        'Appointments',
+        'Notifications',
+        'Profile',
+      ];
+
+      return Text(titles[currentIndex.value]);
+    }),
+    actions: [
+      IconButton(
+        tooltip: 'Logout',
+        icon: const Icon(Icons.logout),
+        onPressed: () {
+          Get.find<AuthController>().logout();
+        },
+      ),
+    ],
+  ),
+  body: Obx(() => pages[currentIndex.value]),
+  bottomNavigationBar: Obx(
+    () => NavigationBar(
+      selectedIndex: currentIndex.value,
+      onDestinationSelected: (index) {
+        currentIndex.value = index;
+      },
+      destinations: const [
+        NavigationDestination(
+          icon: Icon(Icons.home_outlined),
+          selectedIcon: Icon(Icons.home),
+          label: 'Home',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.search_outlined),
+          selectedIcon: Icon(Icons.search),
+          label: 'Directory',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.calendar_today_outlined),
+          selectedIcon: Icon(Icons.calendar_today),
+          label: 'Appointments',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.notifications_outlined),
+          selectedIcon: Icon(Icons.notifications),
+          label: 'Notifications',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.person_outline),
+          selectedIcon: Icon(Icons.person),
+          label: 'Profile',
+        ),
+      ],
+    ),
+  ),
+);
   }
 }
 

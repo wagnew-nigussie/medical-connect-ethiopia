@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import '../../../core/theme/app_theme.dart';
 import '../../../../app/routes.dart';
 import '../controllers/directory_controller.dart';
@@ -20,7 +21,8 @@ class DoctorDetailView extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
       body: Obx(() {
-        if (directoryController.isLoading.value && directoryController.selectedDoctor.value == null) {
+        if (directoryController.isLoading.value &&
+            directoryController.selectedDoctor.value == null) {
           return const Center(child: CircularProgressIndicator());
         }
 
@@ -59,9 +61,13 @@ class DoctorDetailView extends StatelessWidget {
                               children: [
                                 CircleAvatar(
                                   radius: 40,
-                                  backgroundColor: Colors.white.withOpacity(0.2),
+                                  backgroundColor: Colors.white.withOpacity(
+                                    0.2,
+                                  ),
                                   child: Text(
-                                    doctor.fullName.isNotEmpty ? doctor.fullName[0] : 'D',
+                                    doctor.fullName.isNotEmpty
+                                        ? doctor.fullName[0]
+                                        : 'D',
                                     style: const TextStyle(
                                       color: Colors.white,
                                       fontWeight: FontWeight.w600,
@@ -72,7 +78,8 @@ class DoctorDetailView extends StatelessWidget {
                                 const SizedBox(width: 16),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         doctor.fullName,
@@ -84,7 +91,8 @@ class DoctorDetailView extends StatelessWidget {
                                       ),
                                       const SizedBox(height: 4),
                                       Text(
-                                        doctor.specialtyName ?? 'General Practitioner',
+                                        doctor.specialtyName ??
+                                            'General Practitioner',
                                         style: const TextStyle(
                                           color: Colors.white70,
                                           fontSize: 16,
@@ -94,12 +102,19 @@ class DoctorDetailView extends StatelessWidget {
                                         const SizedBox(height: 4),
                                         Row(
                                           children: [
-                                            const Icon(Icons.location_on, color: Colors.white70, size: 14),
+                                            const Icon(
+                                              Icons.location_on,
+                                              color: Colors.white70,
+                                              size: 14,
+                                            ),
                                             const SizedBox(width: 4),
                                             Expanded(
                                               child: Text(
                                                 doctor.facilityName!,
-                                                style: const TextStyle(color: Colors.white70, fontSize: 14),
+                                                style: const TextStyle(
+                                                  color: Colors.white70,
+                                                  fontSize: 14,
+                                                ),
                                                 overflow: TextOverflow.ellipsis,
                                               ),
                                             ),
@@ -110,9 +125,12 @@ class DoctorDetailView extends StatelessWidget {
                                   ),
                                 ),
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 6,
+                                  ),
                                   decoration: BoxDecoration(
-                                    color: doctor.isVerified 
+                                    color: doctor.isVerified
                                         ? Colors.green.withOpacity(0.2)
                                         : Colors.orange.withOpacity(0.2),
                                     borderRadius: BorderRadius.circular(20),
@@ -120,7 +138,9 @@ class DoctorDetailView extends StatelessWidget {
                                   child: Text(
                                     doctor.verificationStatusDisplay,
                                     style: TextStyle(
-                                      color: doctor.isVerified ? Colors.green : Colors.orange,
+                                      color: doctor.isVerified
+                                          ? Colors.green
+                                          : Colors.orange,
                                       fontWeight: FontWeight.w600,
                                       fontSize: 12,
                                     ),
@@ -146,21 +166,31 @@ class DoctorDetailView extends StatelessWidget {
                     if (doctor.bio != null && doctor.bio!.isNotEmpty) ...[
                       const Text(
                         'About',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                       const SizedBox(height: 8),
                       Text(
                         doctor.bio!,
-                        style: const TextStyle(fontSize: 14, color: Color(0xFF4A4A4A), height: 1.5),
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: Color(0xFF4A4A4A),
+                          height: 1.5,
+                        ),
                       ),
                       const SizedBox(height: 24),
                     ],
-                    
+
                     // License
                     if (doctor.licenseNumber != null) ...[
                       const Text(
                         'License',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                       const SizedBox(height: 8),
                       Container(
@@ -186,11 +216,14 @@ class DoctorDetailView extends StatelessWidget {
                       ),
                       const SizedBox(height: 24),
                     ],
-                    
+
                     // Availability
                     const Text(
                       'Available Slots',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     _AvailabilitySelector(
@@ -199,12 +232,15 @@ class DoctorDetailView extends StatelessWidget {
                       doctorName: doctor.fullName,
                     ),
                     const SizedBox(height: 24),
-                    
+
                     // Reviews summary
                     if (doctor.averageRating != null) ...[
                       const Text(
                         'Reviews',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                       const SizedBox(height: 12),
                       Container(
@@ -228,13 +264,19 @@ class DoctorDetailView extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 4),
                                 Row(
-                                  children: List.generate(5, (index) => Icon(
-                                    Icons.star,
-                                    size: 20,
-                                    color: index < (doctor.averageRating ?? 0).round() 
-                                        ? Colors.amber 
-                                        : Colors.amber.withOpacity(0.3),
-                                  )),
+                                  children: List.generate(
+                                    5,
+                                    (index) => Icon(
+                                      Icons.star,
+                                      size: 20,
+                                      color:
+                                          index <
+                                              (doctor.averageRating ?? 0)
+                                                  .round()
+                                          ? Colors.amber
+                                          : Colors.amber.withOpacity(0.3),
+                                    ),
+                                  ),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
@@ -251,9 +293,17 @@ class DoctorDetailView extends StatelessWidget {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  _RatingBar(label: 'Doctor', rating: doctor.effectiveDoctorRating.toDouble()),
+                                  _RatingBar(
+                                    label: 'Doctor',
+                                    rating: doctor.effectiveDoctorRating
+                                        .toDouble(),
+                                  ),
                                   const SizedBox(height: 8),
-                                  _RatingBar(label: 'Facility', rating: doctor.effectiveFacilityRating.toDouble()),
+                                  _RatingBar(
+                                    label: 'Facility',
+                                    rating: doctor.effectiveFacilityRating
+                                        .toDouble(),
+                                  ),
                                 ],
                               ),
                             ),
@@ -300,13 +350,15 @@ class _AvailabilitySelector extends StatelessWidget {
               itemCount: 14,
               itemBuilder: (context, index) {
                 final date = now.add(Duration(days: index));
-                final isSelected = directoryController.selectedDate.value.isNotEmpty &&
-                    directoryController.selectedDate.value == 
-                    '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
-                
+                final isSelected =
+                    directoryController.selectedDate.value.isNotEmpty &&
+                    directoryController.selectedDate.value ==
+                        '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+
                 return GestureDetector(
                   onTap: () {
-                    final dateStr = '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+                    final dateStr =
+                        '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
                     directoryController.loadDoctorAvailability(
                       doctorId: doctorId,
                       facilityId: facilityId,
@@ -318,10 +370,14 @@ class _AvailabilitySelector extends StatelessWidget {
                     width: 60,
                     margin: const EdgeInsets.only(right: 12),
                     decoration: BoxDecoration(
-                      color: isSelected ? const Color(0xFF006D77) : Colors.white,
+                      color: isSelected
+                          ? const Color(0xFF006D77)
+                          : Colors.white,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: isSelected ? const Color(0xFF006D77) : const Color(0xFFE0E0E0),
+                        color: isSelected
+                            ? const Color(0xFF006D77)
+                            : const Color(0xFFE0E0E0),
                       ),
                       boxShadow: [
                         if (!isSelected)
@@ -338,7 +394,9 @@ class _AvailabilitySelector extends StatelessWidget {
                         Text(
                           _getDayName(date.weekday),
                           style: TextStyle(
-                            color: isSelected ? Colors.white : const Color(0xFF757575),
+                            color: isSelected
+                                ? Colors.white
+                                : const Color(0xFF757575),
                             fontWeight: FontWeight.w600,
                             fontSize: 12,
                           ),
@@ -347,7 +405,9 @@ class _AvailabilitySelector extends StatelessWidget {
                         Text(
                           date.day.toString(),
                           style: TextStyle(
-                            color: isSelected ? Colors.white : const Color(0xFF1C1B1F),
+                            color: isSelected
+                                ? Colors.white
+                                : const Color(0xFF1C1B1F),
                             fontWeight: FontWeight.w700,
                             fontSize: 24,
                           ),
@@ -356,7 +416,9 @@ class _AvailabilitySelector extends StatelessWidget {
                         Text(
                           _getMonthName(date.month),
                           style: TextStyle(
-                            color: isSelected ? Colors.white70 : const Color(0xFF757575),
+                            color: isSelected
+                                ? Colors.white70
+                                : const Color(0xFF757575),
                             fontSize: 10,
                           ),
                         ),
@@ -368,7 +430,7 @@ class _AvailabilitySelector extends StatelessWidget {
             );
           }),
         ),
-        
+
         // Time slots
         const SizedBox(height: 16),
         Obx(() {
@@ -385,51 +447,69 @@ class _AvailabilitySelector extends StatelessWidget {
               ),
             );
           }
-          
+
           return Wrap(
             spacing: 12,
             runSpacing: 12,
             children: directoryController.doctorSlots.map((slot) {
               final startTime = slot.slotStart;
               final endTime = slot.slotEnd;
-              final timeStr = '${startTime.hour.toString().padLeft(2, '0')}:${startTime.minute.toString().padLeft(2, '0')} - ${endTime.hour.toString().padLeft(2, '0')}:${endTime.minute.toString().padLeft(2, '0')}';
-              
+              final timeStr =
+                  '${startTime.hour.toString().padLeft(2, '0')}:${startTime.minute.toString().padLeft(2, '0')} - ${endTime.hour.toString().padLeft(2, '0')}:${endTime.minute.toString().padLeft(2, '0')}';
+
               return GestureDetector(
-                onTap: slot.isAvailable ? () {
-                  Get.toNamed(
-                    '/book-appointment',
-                    arguments: {
-                      'doctorId': doctorId,
-                      'facilityId': facilityId,
-                    },
-                  );
-                } : null,
+                onTap: slot.isAvailable
+                    ? () {
+                        Get.toNamed(
+                          '${Routes.bookAppointment}'
+                          '?doctorId=${Uri.encodeQueryComponent(doctorId)}'
+                          '&facilityId=${Uri.encodeQueryComponent(facilityId)}'
+                          '&date=${Uri.encodeQueryComponent(directoryController.selectedDate.value)}'
+                          '&slotStart=${Uri.encodeQueryComponent(slot.slotStart.toIso8601String())}',
+                        );
+                      }
+                    : null,
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                   decoration: BoxDecoration(
-                    color: slot.isAvailable ? Colors.white : const Color(0xFFF5F5F5),
+                    color: slot.isAvailable
+                        ? Colors.white
+                        : const Color(0xFFF5F5F5),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: slot.isAvailable ? const Color(0xFFE0E0E0) : const Color(0xFFE0E0E0),
+                      color: slot.isAvailable
+                          ? const Color(0xFFE0E0E0)
+                          : const Color(0xFFE0E0E0),
                     ),
-                    boxShadow: slot.isAvailable ? [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.05),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ] : null,
+                    boxShadow: slot.isAvailable
+                        ? [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.05),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ]
+                        : null,
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.access_time, size: 16, color: Color(0xFF006D77)),
+                      const Icon(
+                        Icons.access_time,
+                        size: 16,
+                        color: Color(0xFF006D77),
+                      ),
                       const SizedBox(width: 8),
                       Text(
                         timeStr,
                         style: TextStyle(
-                          color: slot.isAvailable ? const Color(0xFF1C1B1F) : const Color(0xFF9E9E9E),
+                          color: slot.isAvailable
+                              ? const Color(0xFF1C1B1F)
+                              : const Color(0xFF9E9E9E),
                           fontWeight: FontWeight.w500,
                           fontSize: 14,
                         ),
@@ -462,7 +542,20 @@ class _AvailabilitySelector extends StatelessWidget {
   }
 
   String _getMonthName(int month) {
-    const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const names = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
     return names[month - 1];
   }
 }
@@ -488,11 +581,16 @@ class _RatingBar extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Row(
-          children: List.generate(5, (index) => Icon(
-            Icons.star,
-            size: 16,
-            color: index < rating.round() ? Colors.amber : Colors.amber.withOpacity(0.3),
-          )),
+          children: List.generate(
+            5,
+            (index) => Icon(
+              Icons.star,
+              size: 16,
+              color: index < rating.round()
+                  ? Colors.amber
+                  : Colors.amber.withOpacity(0.3),
+            ),
+          ),
         ),
       ],
     );
