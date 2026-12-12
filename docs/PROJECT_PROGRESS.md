@@ -487,3 +487,29 @@ All entries below are recorded from actual terminal output only.
 - Change: port 4000 -> 5000
 - Verify: `grep -n defaultValue .../app_constants.dart` -> `5: defaultValue: 'http://localhost:5000/api/v1',`
 - Status: VERIFIED
+
+#### Milestone - End-to-end patient registration works (2026-12-12)
+
+- Backend: `npm run dev` on port 5000 (verified: "Medical Connect Ethiopia API listening on port 5000")
+- Flutter: `flutter run -d chrome` with `CHROME_EXECUTABLE=/usr/bin/brave-browser`
+- CORS preflight verified with:
+  `curl -i -X OPTIONS http://localhost:5000/api/v1/auth/register -H "Origin: http://localhost:38761" -H "Access-Control-Request-Method: POST" -H "Access-Control-Request-Headers: content-type"`
+  Response included:
+  `Access-Control-Allow-Origin: http://localhost:38761`
+  `Access-Control-Allow-Methods: GET,POST,PUT,PATCH,DELETE,OPTIONS`
+  `Access-Control-Allow-Headers: Content-Type,Authorization,Accept`
+- Flutter register_view.dart fixed:
+  - StatelessWidget -> StatefulWidget with controllers kept in State (no more field resets on rebuild)
+  - Overflow fixed: `Already have an account?` wrapped in `Flexible`
+  - Verified: `grep -c "class RegisterView"` = 1 (duplicate removed)
+- End-to-end result: **patient registration succeeded in Brave browser.**
+
+This is the first verified end-to-end flow of the project:
+Flutter (Brave) -> Dio -> backend (port 5000) -> PostgreSQL -> success response -> UI shows success.
+
+##### Still open (not fixed by this milestone)
+
+- APK build has never completed (Gradle distribution download blocked by network).
+- `/facilities/:id/doctors` and `/facilities/:id/departments` public routes missing on backend.
+- 113 flutter analyze info/warnings remaining (non-blocking, cosmetic).
+- End-to-end login, booking, approval, and cancellation not yet verified.

@@ -1,24 +1,41 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../../app/routes.dart';
 import '../controllers/auth_controller.dart';
 
-class RegisterView extends StatelessWidget {
+class RegisterView extends StatefulWidget {
   const RegisterView({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final authController = Get.find<AuthController>();
-    final phoneController = TextEditingController();
-    final emailController = TextEditingController();
-    final passwordController = TextEditingController();
-    final confirmPasswordController = TextEditingController();
-    final firstNameController = TextEditingController();
-    final lastNameController = TextEditingController();
-    final formKey = GlobalKey<FormState>();
+  State<RegisterView> createState() => _RegisterViewState();
+}
 
+class _RegisterViewState extends State<RegisterView> {
+  final AuthController authController = Get.find<AuthController>();
+  final phoneController = TextEditingController();
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+  final confirmPasswordController = TextEditingController();
+  final firstNameController = TextEditingController();
+  final lastNameController = TextEditingController();
+  final formKey = GlobalKey<FormState>();
+
+  @override
+  void dispose() {
+    phoneController.dispose();
+    emailController.dispose();
+    passwordController.dispose();
+    confirmPasswordController.dispose();
+    firstNameController.dispose();
+    lastNameController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
       body: SafeArea(
@@ -41,10 +58,7 @@ class RegisterView extends StatelessWidget {
                 const SizedBox(height: 8),
                 const Text(
                   'Register as a patient',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: Color(0xFF757575),
-                  ),
+                  style: TextStyle(fontSize: 16, color: Color(0xFF757575)),
                 ),
                 const SizedBox(height: 32),
                 Row(
@@ -102,7 +116,9 @@ class RegisterView extends StatelessWidget {
                   prefixIcon: Icons.email_outlined,
                   keyboardType: TextInputType.emailAddress,
                   validator: (value) {
-                    if (value != null && value.isNotEmpty && !value.contains('@')) {
+                    if (value != null &&
+                        value.isNotEmpty &&
+                        !value.contains('@')) {
                       return 'Enter a valid email';
                     }
                     return null;
@@ -143,41 +159,45 @@ class RegisterView extends StatelessWidget {
                   },
                 ),
                 const SizedBox(height: 24),
-                Obx(() => PrimaryButton(
-                  text: 'Create Account',
-                  isLoading: authController.isLoading.value,
-                  onPressed: () async {
-                    if (formKey.currentState!.validate()) {
-                      final success = await authController.register(
-                        phone: phoneController.text.trim(),
-                        password: passwordController.text,
-                        firstName: firstNameController.text.trim(),
-                        lastName: lastNameController.text.trim(),
-                        email: emailController.text.trim().isNotEmpty 
-                            ? emailController.text.trim() 
-                            : null,
-                      );
-                      if (success) {
-                        Get.offAllNamed(Routes.home);
-                      } else {
-                        Get.snackbar(
-                          'Error',
-                          authController.errorMessage.value,
-                          snackPosition: SnackPosition.BOTTOM,
-                          backgroundColor: Colors.red,
-                          colorText: Colors.white,
+                Obx(
+                  () => PrimaryButton(
+                    text: 'Create Account',
+                    isLoading: authController.isLoading.value,
+                    onPressed: () async {
+                      if (formKey.currentState!.validate()) {
+                        final success = await authController.register(
+                          phone: phoneController.text.trim(),
+                          password: passwordController.text,
+                          firstName: firstNameController.text.trim(),
+                          lastName: lastNameController.text.trim(),
+                          email: emailController.text.trim().isNotEmpty
+                              ? emailController.text.trim()
+                              : null,
                         );
+                        if (success) {
+                          Get.offAllNamed(Routes.home);
+                        } else {
+                          Get.snackbar(
+                            'Error',
+                            authController.errorMessage.value,
+                            snackPosition: SnackPosition.BOTTOM,
+                            backgroundColor: Colors.red,
+                            colorText: Colors.white,
+                          );
+                        }
                       }
-                    }
-                  },
-                )),
+                    },
+                  ),
+                ),
                 const SizedBox(height: 24),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
-                      'Already have an account? ',
-                      style: TextStyle(color: Color(0xFF757575)),
+                    const Flexible(
+                      child: Text(
+                        'Already have an account? ',
+                        style: TextStyle(color: Color(0xFF757575)),
+                      ),
                     ),
                     TextButton(
                       onPressed: () => Get.back(),
