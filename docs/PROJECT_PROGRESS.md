@@ -475,3 +475,15 @@ All entries below are recorded from actual terminal output only.
 - Verify command:
   `curl -i -X OPTIONS http://localhost:5000/api/v1/auth/register -H "Origin: http://localhost:8080" -H "Access-Control-Request-Method: POST" -H "Access-Control-Request-Headers: content-type"`
 - Actual terminal output (relevant lines):
+  HTTP/1.1 204 No Content
+  Access-Control-Allow-Credentials: true
+  Access-Control-Allow-Methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
+  Access-Control-Allow-Headers: Content-Type,Authorization,Accept
+- Status: VERIFIED
+
+##### Flutter base URL port alignment
+
+- File: mobile/lib/core/constants/app_constants.dart
+- Change: port 4000 -> 5000
+- Verify: `grep -n defaultValue .../app_constants.dart` -> `5: defaultValue: 'http://localhost:5000/api/v1',`
+- Status: VERIFIED
