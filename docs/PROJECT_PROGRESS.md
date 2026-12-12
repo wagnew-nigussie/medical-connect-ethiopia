@@ -375,3 +375,12 @@ These were identified by source inspection of `directory_repository.dart` and `d
 - APK build: still not completed.
 - End-to-end: still not tested.
 - The "COMPLETE - Production Ready" header at the top of this file is NOT supported by the terminal evidence. It should be corrected once all items above are resolved and verified.
+
+#### Change 3 - Facility search city parameter
+
+- File: `mobile/lib/data/repositories/directory_repository.dart`
+- Change: `queryParams['city_id']` -> `queryParams['cityId']` in `searchFacilities`
+- Reason: backend `directory.validator.js` expects `cityId`, not `city_id`.
+- Verify command: `grep -n "queryParams\['city_id'\]\|queryParams\['cityId'\]" ~/Downloads/medical-connect-ethiopia/mobile/lib/data/repositories/directory_repository.dart`
+- Actual terminal output: `28:      if (cityId != null) queryParams['cityId'] = cityId;`
+- Status: VERIFIED
