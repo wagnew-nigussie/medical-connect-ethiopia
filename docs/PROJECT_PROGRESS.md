@@ -456,3 +456,9 @@ All entries below are recorded from actual terminal output only.
 - Flutter still calls `/facilities/:id/doctors` and `/facilities/:id/departments`; backend public routes do not expose them. Decision required.
 - APK build has never completed.
 - End-to-end run (app + backend) has never been executed.
+
+#### Milestone - Flutter web build succeeds (terminal-verified)
+
+- Date: 2026-12-12
+- Command: `cd ~/Downloads/medical-connect-ethiopia/mobile && flutter build web`
+- Actual terminal output (last lines):
