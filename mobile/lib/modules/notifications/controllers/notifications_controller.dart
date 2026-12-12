@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+
 import '../../../../data/repositories/notifications_repository.dart';
 import '../../../data/models/notification.dart';
 
@@ -24,7 +25,7 @@ class NotificationsController extends GetxController {
 
   Future<void> loadNotifications({bool loadMore = false}) async {
     if (isLoading.value) return;
-    
+
     isLoading.value = true;
     errorMessage.value = '';
 
@@ -62,12 +63,19 @@ class NotificationsController extends GetxController {
 
   Future<void> loadUnreadCount() async {
     try {
-      final response = await _notificationsRepository.getUnreadCount();
+      final response = await _notificationsRepository.getNotifications(
+        page: 1,
+        limit: 100,
+      );
       if (response.success && response.data != null) {
-        unreadCount.value = response.data!;
+        final items = response.data!.items;
+        unreadCount.value = items.where((n) => !n.isRead).length;
+        if (notifications.isEmpty) {
+          notifications.assignAll(items);
+        }
       }
     } catch (e) {
-      // Ignore
+      // Ignore unread count errors; the list view still works.
     }
   }
 

@@ -531,3 +531,21 @@ Flutter (Brave) -> Dio -> backend (port 5000) -> PostgreSQL -> success response 
 - Observed: button does not visibly navigate to the login screen.
 - Root cause: not yet determined. Candidate: a hidden exception before `Get.offAllNamed` in the `finally` block (the `try { await _authRepository.logout(refreshToken); }` line may throw non-Dio exception that is caught, but the `finally` still runs — need to verify by adding a print or by checking the Flutter terminal output on tap).
 - Status: OPEN - to be investigated after login milestone is recorded.
+
+#### Change 13 - Notifications unread-count 404 fixed (terminal-verified)
+
+- File: `mobile/lib/modules/notifications/controllers/notifications_controller.dart`
+- Problem: Flutter called `GET /notifications/unread-count` which the backend does not expose (returned 404 ROUTE_NOT_FOUND).
+- Fix: replaced `loadUnreadCount()` method to call the existing `GET /notifications` endpoint and compute the unread count locally with `items.where((n) => !n.isRead).length`.
+- Backend unchanged.
+- Verify command: `cd ~/Downloads/medical-connect-ethiopia/mobile && flutter analyze 2>&1 | grep notifications_controller`
+- Actual terminal output: exit 1 (no matches = no errors in that file)
+- Runtime verification: after hot restart and login, the Flutter terminal no longer shows `GET /notifications/unread-count`. Notifications list loads successfully.
+- Status: VERIFIED
+
+##### Still open
+
+- `GET /appointments?status=pending,approved` returns 400 VALIDATION_ERROR (Invalid status filter).
+- `home_view.dart:190` RenderFlex overflow (150 px).
+- Logout button tap does not navigate.
+- APK build never completed.
