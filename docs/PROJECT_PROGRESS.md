@@ -462,3 +462,16 @@ All entries below are recorded from actual terminal output only.
 - Date: 2026-12-12
 - Command: `cd ~/Downloads/medical-connect-ethiopia/mobile && flutter build web`
 - Actual terminal output (last lines):
+
+#### Change 12 - Backend CORS fix and Flutter base URL port alignment (terminal-verified)
+
+##### Backend CORS fix
+
+- File: `backend/src/app.js`
+- Changes:
+  - `helmet()` -> `helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } })`
+  - `cors({ origin, credentials })` -> `cors(corsOptions)` with explicit `methods` and `allowedHeaders`
+  - Removed `app.options('*', cors(corsOptions))` (crashed Express 5 with `PathError: Missing parameter name at index 1: *`)
+- Verify command:
+  `curl -i -X OPTIONS http://localhost:5000/api/v1/auth/register -H "Origin: http://localhost:8080" -H "Access-Control-Request-Method: POST" -H "Access-Control-Request-Headers: content-type"`
+- Actual terminal output (relevant lines):

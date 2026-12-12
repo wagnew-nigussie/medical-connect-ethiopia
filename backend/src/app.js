@@ -26,13 +26,25 @@ if (env.trustProxy) {
   app.set('trust proxy', 1);
 }
 
-app.use(helmet());
+// Helmet must allow cross-origin reads for the Flutter web client.
 app.use(
-  cors({
-    origin: env.corsOrigins.length ? env.corsOrigins : true,
-    credentials: true,
+  helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
   })
 );
+
+// CORS must be configured explicitly and applied to preflight before routes.
+const corsOptions = {
+  origin: env.corsOrigins.length ? env.corsOrigins : true,
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'Accept'],
+  optionsSuccessStatus: 204,
+};
+
+app.use(cors(corsOptions));
+
+
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 
