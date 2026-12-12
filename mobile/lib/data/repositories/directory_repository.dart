@@ -26,7 +26,7 @@ class DirectoryRepository {
       final queryParams = <String, dynamic>{'page': page, 'limit': limit};
       if (query != null && query.isNotEmpty) queryParams['search'] = query;
       if (cityId != null) queryParams['cityId'] = cityId;
-      if (regionId != null) queryParams['region_id'] = regionId;
+      if (regionId != null) queryParams['regionId'] = regionId;
       if (type != null) queryParams['type'] = type;
       if (specialtyId != null) queryParams['specialty_id'] = specialtyId;
       if (lat != null) queryParams['lat'] = lat;

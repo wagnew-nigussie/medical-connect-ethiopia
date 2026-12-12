@@ -384,3 +384,12 @@ These were identified by source inspection of `directory_repository.dart` and `d
 - Verify command: `grep -n "queryParams\['city_id'\]\|queryParams\['cityId'\]" ~/Downloads/medical-connect-ethiopia/mobile/lib/data/repositories/directory_repository.dart`
 - Actual terminal output: `28:      if (cityId != null) queryParams['cityId'] = cityId;`
 - Status: VERIFIED
+
+#### Change 4 - Facility search region parameter
+
+- File: `mobile/lib/data/repositories/directory_repository.dart`
+- Change: `queryParams['region_id']` -> `queryParams['regionId']` in `searchFacilities`
+- Reason: backend `directory.validator.js` expects `regionId`, not `region_id`.
+- Verify command: `grep -n "queryParams\['region_id'\]\|queryParams\['regionId'\]" ~/Downloads/medical-connect-ethiopia/mobile/lib/data/repositories/directory_repository.dart`
+- Actual terminal output: `29:      if (regionId != null) queryParams['regionId'] = regionId;`
+- Status: VERIFIED
