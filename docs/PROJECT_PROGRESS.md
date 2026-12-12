@@ -393,3 +393,66 @@ These were identified by source inspection of `directory_repository.dart` and `d
 - Verify command: `grep -n "queryParams\['region_id'\]\|queryParams\['regionId'\]" ~/Downloads/medical-connect-ethiopia/mobile/lib/data/repositories/directory_repository.dart`
 - Actual terminal output: `29:      if (regionId != null) queryParams['regionId'] = regionId;`
 - Status: VERIFIED
+
+#### Changes 5-11 - Directory repository API alignment (terminal-verified)
+
+All entries below are recorded from actual terminal output only.
+
+- File: `mobile/lib/data/repositories/directory_repository.dart`
+- Commit: `05d3f67` (fix(api): align directory repository query params and reference paths with backend)
+
+##### Change 5 - specialtyId in searchFacilities
+
+- Command: `grep -n "queryParams\['specialty_id'\]\|queryParams\['specialtyId'\]" ~/Downloads/medical-connect-ethiopia/mobile/lib/data/repositories/directory_repository.dart`
+- Output: `31:      if (specialtyId != null) queryParams['specialtyId'] = specialtyId;`
+- Status: VERIFIED
+
+##### Change 6 - radiusKm in searchFacilities
+
+- Command: `grep -n "queryParams\['radius_km'\]\|queryParams\['radiusKm'\]" ~/Downloads/medical-connect-ethiopia/mobile/lib/data/repositories/directory_repository.dart`
+- Output: `34:      if (radiusKm != null) queryParams['radiusKm'] = radiusKm;`
+- Status: VERIFIED
+
+##### Changes 7-8 - searchDoctors and getFacilityDoctors key names
+
+- Command: `grep -nE "'(q|specialty_id|city_id|facility_id)':" ~/Downloads/medical-connect-ethiopia/mobile/lib/data/repositories/directory_repository.dart`
+- Output: exit 1 (no matches)
+- Meaning: no old snake_case keys remain in the file.
+- Status: VERIFIED
+
+##### Change 9 - reference paths
+
+- Command: `grep -n "reference/" ~/Downloads/medical-connect-ethiopia/mobile/lib/data/repositories/directory_repository.dart`
+- Output: exit 1 (no matches)
+- Meaning: no `/reference/regions`, `/reference/cities`, `/reference/specialties` remain.
+- Status: VERIFIED
+
+##### Change 10 - regionId in getCities
+
+- Command: `grep -n "region_id\|facilityId '" ~/Downloads/medical-connect-ethiopia/mobile/lib/data/repositories/directory_repository.dart`
+- Output: exit 1 (no matches)
+- Meaning: no `region_id` and no `'facilityId '` (trailing space) remain.
+- Status: VERIFIED
+
+##### Change 11 - trailing space in facilityId key
+
+- Covered by the same command as Change 10.
+- Status: VERIFIED
+
+##### Compile check after changes
+
+- Command: `cd ~/Downloads/medical-connect-ethiopia/mobile && flutter analyze 2>&1 | tail -3`
+- Output: `113 issues found. (ran in 2.6s)` - 0 errors
+- Status: VERIFIED (project compiles)
+
+##### Commit
+
+- Command: `git log --oneline -3`
+- Output: `05d3f67 (HEAD -> main) fix(api): align directory repository query params and reference paths with backend`
+- Status: COMMITTED
+
+##### Not yet fixed, not yet verified
+
+- Flutter still calls `/facilities/:id/doctors` and `/facilities/:id/departments`; backend public routes do not expose them. Decision required.
+- APK build has never completed.
+- End-to-end run (app + backend) has never been executed.
