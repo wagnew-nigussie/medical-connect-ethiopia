@@ -513,3 +513,21 @@ Flutter (Brave) -> Dio -> backend (port 5000) -> PostgreSQL -> success response 
 - `/facilities/:id/doctors` and `/facilities/:id/departments` public routes missing on backend.
 - 113 flutter analyze info/warnings remaining (non-blocking, cosmetic).
 - End-to-end login, booking, approval, and cancellation not yet verified.
+
+#### Milestone - End-to-end login works (2026-12-12)
+
+- Backend: running on port 5000.
+- Flutter: `flutter run -d chrome` with `CHROME_EXECUTABLE=/usr/bin/brave-browser`.
+- Test: hot restart (press R) -> app returns to Splash -> Login. Entered phone `0911111111`, password `Test@1234`, clicked Sign In.
+- Result: home screen opened. Login succeeded.
+- Status: VERIFIED
+
+##### Logout button - known issue (not fixed)
+
+- File: `mobile/lib/modules/home/views/home_view.dart`
+- Button: `IconButton` with `tooltip: 'Logout'`, `onPressed: () => Get.find<AuthController>().logout()`
+- `logout()` in `mobile/lib/modules/auth/controllers/auth_controller.dart` lines 114-130 is correct: clears storage, resets state, calls `Get.offAllNamed('/login')`.
+- Route: `static const String login = '/login';` and `GetPage(name: login, ...)` exist in `mobile/lib/app/routes.dart`.
+- Observed: button does not visibly navigate to the login screen.
+- Root cause: not yet determined. Candidate: a hidden exception before `Get.offAllNamed` in the `finally` block (the `try { await _authRepository.logout(refreshToken); }` line may throw non-Dio exception that is caught, but the `finally` still runs — need to verify by adding a print or by checking the Flutter terminal output on tap).
+- Status: OPEN - to be investigated after login milestone is recorded.
