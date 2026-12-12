@@ -28,10 +28,10 @@ class DirectoryRepository {
       if (cityId != null) queryParams['cityId'] = cityId;
       if (regionId != null) queryParams['regionId'] = regionId;
       if (type != null) queryParams['type'] = type;
-      if (specialtyId != null) queryParams['specialty_id'] = specialtyId;
+      if (specialtyId != null) queryParams['specialtyId'] = specialtyId;
       if (lat != null) queryParams['lat'] = lat;
       if (lng != null) queryParams['lng'] = lng;
-      if (radiusKm != null) queryParams['radius_km'] = radiusKm;
+      if (radiusKm != null) queryParams['radiusKm'] = radiusKm;
 
       final response = await _dioClient.dio.get(
         Endpoints.facilities,
@@ -73,7 +73,7 @@ class DirectoryRepository {
         queryParameters: {
           'page': page,
           'limit': limit,
-          if (specialtyId != null) 'specialty_id': specialtyId,
+          if (specialtyId != null) 'specialtyId': specialtyId,
         },
       );
       return ApiResponse.fromJson(
@@ -118,10 +118,10 @@ class DirectoryRepository {
         queryParameters: {
           'page': page,
           'limit': limit,
-          if (query != null && query.isNotEmpty) 'q': query,
-          if (specialtyId != null) 'specialty_id': specialtyId,
-          if (cityId != null) 'city_id': cityId,
-          if (facilityId != null) 'facility_id': facilityId,
+          if (query != null && query.isNotEmpty) 'search': query,
+          if (specialtyId != null) 'specialtyId': specialtyId,
+          if (cityId != null) 'cityId': cityId,
+          if (facilityId != null) 'facilityId': facilityId,
         },
       );
       return ApiResponse.fromJson(
@@ -175,9 +175,7 @@ class DirectoryRepository {
 
   Future<ApiResponse<List<Map<String, dynamic>>>> getRegions() async {
     try {
-      final response = await _dioClient.dio.get(
-        '${Endpoints.baseUrl}/reference/regions',
-      );
+      final response = await _dioClient.dio.get('${Endpoints.baseUrl}/regions');
       return ApiResponse.fromJson(
         response.data,
         (data) => (data as List).cast<Map<String, dynamic>>(),
@@ -192,8 +190,8 @@ class DirectoryRepository {
   }) async {
     try {
       final response = await _dioClient.dio.get(
-        '${Endpoints.baseUrl}/reference/cities',
-        queryParameters: regionId != null ? {'region_id': regionId} : null,
+        '${Endpoints.baseUrl}/cities',
+        queryParameters: regionId != null ? {'regionId': regionId} : null,
       );
       return ApiResponse.fromJson(
         response.data,
@@ -207,7 +205,7 @@ class DirectoryRepository {
   Future<ApiResponse<List<Map<String, dynamic>>>> getSpecialties() async {
     try {
       final response = await _dioClient.dio.get(
-        '${Endpoints.baseUrl}/reference/specialties',
+        '${Endpoints.baseUrl}/specialties',
       );
       return ApiResponse.fromJson(
         response.data,
