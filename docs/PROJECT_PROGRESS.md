@@ -31,29 +31,30 @@ Register/Login -> Search Facility -> View Doctor -> View Availability Slots
 
 ## Technology Stack
 
-| Layer | Technology |
-|-------|------------|
-| Mobile | Flutter 3.24+, Dart 3.5+, GetX 4.6+, Dio 5.4+ |
-| Backend | Node.js 20 LTS, Express 5, Knex.js 3, PostgreSQL 16 |
-| Database | PostgreSQL 16 with Knex migrations (10 migrations, 4 seeds) |
-| Auth | JWT (15min access + 7day refresh with rotation), bcrypt |
-| Cache/Rate Limit | Redis 7 |
-| CI/CD | GitHub Actions (backend CI, mobile CI, deploy) |
-| Documentation | OpenAPI 3.0.3, Architecture docs, ADRs, Traceability matrix |
+| Layer            | Technology                                                  |
+| ---------------- | ----------------------------------------------------------- |
+| Mobile           | Flutter 3.24+, Dart 3.5+, GetX 4.6+, Dio 5.4+               |
+| Backend          | Node.js 20 LTS, Express 5, Knex.js 3, PostgreSQL 16         |
+| Database         | PostgreSQL 16 with Knex migrations (10 migrations, 4 seeds) |
+| Auth             | JWT (15min access + 7day refresh with rotation), bcrypt     |
+| Cache/Rate Limit | Redis 7                                                     |
+| CI/CD            | GitHub Actions (backend CI, mobile CI, deploy)              |
+| Documentation    | OpenAPI 3.0.3, Architecture docs, ADRs, Traceability matrix |
 
 ## Verified Test Results
 
-| Check | Command | Result |
-|---|---|---|
-| Backend suite | `cd backend && npm test` | 7 suites passed, 19 tests passed |
-| Flutter analysis | `cd mobile && flutter analyze` | 0 errors (116 info/warnings) |
-| Flutter tests | `cd mobile && flutter test` | 3/3 tests passed |
-| Database migrations | `cd backend && npm run migrate` | 10/10 applied |
-| Database seeds | `cd backend && npm run seed` | 4/4 applied |
+| Check               | Command                         | Result                           |
+| ------------------- | ------------------------------- | -------------------------------- |
+| Backend suite       | `cd backend && npm test`        | 7 suites passed, 19 tests passed |
+| Flutter analysis    | `cd mobile && flutter analyze`  | 0 errors (116 info/warnings)     |
+| Flutter tests       | `cd mobile && flutter test`     | 3/3 tests passed                 |
+| Database migrations | `cd backend && npm run migrate` | 10/10 applied                    |
+| Database seeds      | `cd backend && npm run seed`    | 4/4 applied                      |
 
 ## Completed Deliverables
 
 ### Backend (Node.js/Express)
+
 - ✅ Authentication module (register, login, JWT, refresh tokens, password reset)
 - ✅ Facility module (CRUD, search, geospatial, departments, doctors)
 - ✅ Doctor module (CRUD, search, availability, time-off, verification)
@@ -70,6 +71,7 @@ Register/Login -> Search Facility -> View Doctor -> View Availability Slots
 - ✅ Dockerfile + docker-compose.yml
 
 ### Mobile (Flutter)
+
 - ✅ Complete app structure with GetX state management
 - ✅ Auth module (splash, login, register, forgot/reset password)
 - ✅ Home module (dashboard, bottom navigation, quick actions)
@@ -81,6 +83,7 @@ Register/Login -> Search Facility -> View Doctor -> View Availability Slots
 - ✅ Unit tests passing (3/3)
 
 ### Documentation
+
 - ✅ OpenAPI 3.0.3 specification (`docs/openapi.yaml`)
 - ✅ System Architecture (`docs/architecture.md`)
 - ✅ Requirements Traceability Matrix (`docs/traceability.md`)
@@ -90,6 +93,7 @@ Register/Login -> Search Facility -> View Doctor -> View Availability Slots
 - ✅ Project Progress Log (`docs/PROJECT_PROGRESS.md`)
 
 ### Infrastructure
+
 - ✅ docker-compose.yml (PostgreSQL 16, backend service)
 - ✅ Backend Dockerfile
 - ✅ GitHub Actions: backend CI, mobile CI, deploy workflows
@@ -97,6 +101,7 @@ Register/Login -> Search Facility -> View Doctor -> View Availability Slots
 ## Session Change Log - 2026-12-10 (Final Completion)
 
 ### Completed Backend Work
+
 - Ran all 10 database migrations successfully against PostgreSQL 16
 - Applied all 4 seed files
 - Verified all 19 backend tests pass (7 suites)
@@ -105,7 +110,8 @@ Register/Login -> Search Facility -> View Doctor -> View Availability Slots
 - Fixed all test issues (concurrency test timeout)
 
 ### Completed Mobile Work
-- Created complete Flutter application structure (lib/modules/*, lib/core/*, lib/data/*, lib/app/*)
+
+- Created complete Flutter application structure (lib/modules/_, lib/core/_, lib/data/_, lib/app/_)
 - Implemented Auth module: SplashView, LoginView, RegisterView, ForgotPasswordView, ResetPasswordView
 - Implemented Home module: HomeView with bottom navigation, dashboard, quick actions
 - Implemented Directory module: DirectoryView, FacilityDetailView, DoctorDetailView with search/filters
@@ -120,6 +126,7 @@ Register/Login -> Search Facility -> View Doctor -> View Availability Slots
 - Verified 3/3 Flutter unit tests pass
 
 ### Documentation & Infrastructure
+
 - Created OpenAPI 3.0.3 specification covering all 73 endpoints
 - Created comprehensive Architecture document with diagrams
 - Created Requirements Traceability Matrix (83 requirements traced)
@@ -129,4 +136,242 @@ Register/Login -> Search Facility -> View Doctor -> View Availability Slots
 - Updated PROJECT_PROGRESS.md with completion status
 
 ## Git Status
+
 All changes committed and ready for production deployment.
+
+## Session Change Log - 2026-12-12 (API Integration Investigation)
+
+### Working Rules
+
+- All project changes, modifications, new features, bug fixes, verification commands, test results, and pending tasks must be recorded in this file.
+- Record only changes that were actually made.
+- Record actual terminal output and distinguish passed, failed, and not-yet-tested results.
+- Do not mark a feature or test as complete without verification.
+- Continue working only in Project B: `medical-connect-ethiopia`.
+
+### Phase 1: Backend and Flutter API Integration
+
+**Files inspected (no modifications made during this investigation):**
+
+- `backend/src/app.js`
+- `backend/src/routes/directory.routes.js`
+- `backend/src/routes/reference.routes.js`
+- `backend/src/routes/facility.routes.js`
+- `mobile/lib/core/constants/app_constants.dart`
+- `mobile/lib/core/constants/endpoints.dart`
+
+**Confirmed backend routing:**
+
+- `directory.routes.js` is mounted at `/api/v1`.
+- `facility.routes.js` is also mounted at `/api/v1`.
+- Directory GET endpoints:
+  - `GET /api/v1/regions`
+  - `GET /api/v1/cities`
+  - `GET /api/v1/specialties`
+  - `GET /api/v1/facilities`
+  - `GET /api/v1/facilities/:id`
+  - `GET /api/v1/doctors`
+  - `GET /api/v1/doctors/:id`
+- Facility registration endpoint:
+  - `POST /api/v1/facilities`
+- `reference.routes.js` currently contains no route definitions.
+- GET and POST `/api/v1/facilities` are handled by different routers.
+
+**Verification commands executed:**
+
+1. Inspected directory and reference route files.
+2. Inspected Flutter endpoint constants.
+3. Inspected Express route imports and mounting.
+4. Inspected `facility.routes.js` and listed backend route files.
+
+**Results:**
+
+- Route mounting confirmed by source inspection.
+- Actual directory endpoint paths identified.
+- No source code was modified during this investigation.
+- No API integration tests were run during this investigation.
+
+### Existing Flutter Analysis Status
+
+Command previously executed:
+`cd ~/Downloads/medical-connect-ethiopia/mobile && flutter analyze`
+
+Actual reported result:
+
+- 113 issues found.
+- 0 errors.
+- 19 warnings.
+- 94 informational hints.
+
+The analysis is not clean. These findings remain pending investigation and correction.
+
+### Pending Work
+
+1. Compare Flutter directory repository requests with actual backend routes.
+2. Verify query parameter names for city, specialty, and search filters.
+3. Verify facility and doctor detail requests.
+4. Check whether any API routes are duplicated or missing.
+5. Correct API mismatches only after confirming the backend contract.
+6. Run API tests and Flutter analysis after modifications.
+7. Record every actual change and its verification result in this progress log.
+
+**Current phase:** Phase 1 - API Integration Investigation  
+**Current status:** In progress  
+**Next step:** Inspect Flutter directory repository requests and compare them with backend route definitions.
+
+       ### Phase 1 - Directory API Contract Comparison (2026-12-12)
+
+**Files inspected:**
+
+- `mobile/lib/data/repositories/directory_repository.dart`
+- `backend/src/validators/directory.validator.js`
+- `backend/src/controllers/directory.controller.js`
+
+**Confirmed API mismatches:**
+
+1. Flutter reference requests use `/reference/regions`, `/reference/cities`, and `/reference/specialties`; backend exposes `/regions`, `/cities`, and `/specialties` under `/api/v1`.
+2. Flutter sends `q`; backend validators expect `search`.
+3. Flutter sends `city_id`, `region_id`, and `specialty_id`; backend validators expect `cityId`, `regionId`, and `specialtyId`.
+4. Flutter sends `facility_id`; backend doctor validator expects `facilityId`.
+5. Flutter requests facility doctors and departments subroutes. These have not been found in the inspected backend route definitions.
+
+**Verification status:**
+
+- Backend route and validator source inspected.
+- Flutter repository source inspected.
+- Mismatches confirmed by source comparison.
+- No source files modified.
+- No API integration tests executed in this investigation.
+
+**Pending:**
+
+- Inspect `directory.service.js` to confirm filtering, pagination, and response structure.
+- Determine whether facility doctors and departments endpoints are implemented elsewhere.
+- Plan compatible Flutter/backend changes.
+- Run tests after modifications and record actual results.
+
+**Status:** API contract investigation in progress.
+
+### Phase 1 - Directory Service Inspection (2026-12-12)
+
+**File inspected:**
+
+- `backend/src/services/directory.service.js`
+
+**Confirmed behavior:**
+
+- Region retrieval delegates to `directoryRepo.listRegions()`.
+- City retrieval delegates to `directoryRepo.listCities(filters)`.
+- Specialty retrieval delegates to `directoryRepo.listSpecialties(filters)`.
+- Facility search passes `cityId`, `regionId`, `type`, `specialtyId`, and `search` to the repository.
+- Doctor search passes `specialtyId`, `facilityId`, `cityId`, and `search` to the repository.
+- Facility and doctor lists use pagination metadata containing `items` and `meta`.
+
+**Results:**
+
+- Service behavior confirmed by source inspection.
+- No source code modified.
+- No tests executed during this inspection.
+
+**Next actions:**
+
+1. Inspect the directory database repository.
+2. Confirm actual database filtering and returned data.
+3. Investigate facility doctors and departments endpoints.
+4. Correct Flutter API integration.
+5. Run relevant backend and Flutter tests.
+
+**Status:** Directory API investigation in progress.
+
+### Phase 1 - Flutter Facility Detail API Investigation (2026-12-12)
+
+**Files inspected:**
+
+- `mobile/lib/data/repositories/directory_repository.dart`
+- `mobile/lib/core/constants/endpoints.dart`
+- `mobile/lib/core/constants/app_constants.dart`
+- `mobile/lib/modules/directory/controllers/directory_controller.dart`
+- `mobile/lib/modules/directory/views/facility_detail_view.dart`
+- `backend/src/routes/facilityAdmin.routes.js`
+- `backend/src/controllers/facility.controller.js`
+- `backend/src/services/facility.service.js`
+- `backend/src/services/directory.service.js`
+- `backend/src/repositories/directory.repository.js`
+- `backend/src/app.js`
+
+**Confirmed findings:**
+
+- Flutter facility detail currently requests separate facility doctor and department endpoints.
+- Public nested endpoints `/facilities/:id/doctors` and `/facilities/:id/departments` were not found in inspected backend routes.
+- Public facility detail already returns a `doctors` array.
+- Facility administrator department and doctor endpoints are protected by authentication and facility-admin authorization.
+- The public directory repository does not currently include departments in facility details.
+- Flutter directory search parameters and reference URLs also have mismatches with the backend API contract.
+
+**Changes and tests:**
+
+- No source files modified.
+- No tests executed.
+- Findings are based on source inspection only.
+
+**Pending:**
+
+1. Inspect Flutter facility loading and model parsing.
+2. Inspect backend department repository and database relationships.
+3. Design the correct public facility-detail response.
+4. Correct API integration and test it.
+5. Record every actual source change and test result here.
+
+**Status:** Phase 1 - API integration investigation in progress.
+
+### Phase 2 - API Integration Fixes (2026-12-12)
+
+Rules for this phase:
+
+- Every change is recorded with the exact terminal command and its actual output.
+- No change is recorded as verified unless the terminal proved it.
+- Only one line of code changes at a time; each change is verified before the next.
+- Previous sections of this file are preserved unchanged.
+
+#### Change 1 - Flutter API base URL port
+
+- File: `mobile/lib/core/constants/app_constants.dart`
+- Change: `defaultValue: 'http://localhost:5000/api/v1'` -> `defaultValue: 'http://localhost:4000/api/v1'`
+- Reason: backend listens on port 4000; app pointed to 5000, so every API call would fail with connection refused.
+- Verify command: `grep -n defaultValue ~/Downloads/medical-connect-ethiopia/mobile/lib/core/constants/app_constants.dart`
+- Actual terminal output:
+  `5:    defaultValue: 'http://localhost:4000/api/v1',`
+- Status: VERIFIED
+
+#### Change 2 - Facility search query parameter
+
+- File: `mobile/lib/data/repositories/directory_repository.dart`
+- Change: `queryParams['q']` -> `queryParams['search']` in `searchFacilities`
+- Reason: backend `directory.validator.js` expects `search`, not `q`.
+- Verify command: `grep -n "queryParams\['q'\]\|queryParams\['search'\]" ~/Downloads/medical-connect-ethiopia/mobile/lib/data/repositories/directory_repository.dart`
+- Actual terminal output:
+  `27:      if (query != null && query.isNotEmpty) queryParams['search'] = query;`
+- Status: VERIFIED
+
+#### Next planned changes (not yet made, not yet verified)
+
+These were identified by source inspection of `directory_repository.dart` and `directory.validator.js`. They are NOT done and NOT verified.
+
+1. `queryParams['city_id']` -> `queryParams['cityId']` (line ~28)
+2. `queryParams['region_id']` -> `queryParams['regionId']` (line ~29)
+3. `queryParams['specialty_id']` -> `queryParams['specialtyId']` (line ~31)
+4. `queryParams['radius_km']` -> `queryParams['radiusKm']` (line ~33)
+5. `searchDoctors`: `q` -> `search`, `specialty_id` -> `specialtyId`, `city_id` -> `cityId`, `facility_id` -> `facilityId`
+6. `getRegions` / `getCities` / `getSpecialties`: `/reference/regions` -> `/regions`, etc.
+7. `getFacilityDoctors` / `getFacilityDepartments`: backend does not expose `/facilities/:id/doctors` or `/facilities/:id/departments` publicly. Decision required: add backend routes, or change Flutter to use the `doctors` array already in facility detail.
+8. APK build has never completed. Gradle zip at `~/Desktop/appStore/gradle-9.3.1-all.zip` was 41 MB (incomplete at the time of the last check).
+9. End-to-end run (app + backend together) has never been tested.
+
+#### Current honest status after Change 1 and Change 2
+
+- Backend: 7/7 suites, 19/19 tests passed (previously verified).
+- Flutter: `flutter analyze` reports 113 issues, 0 errors (last verified).
+- Flutter -> Backend connectivity: two of the blocking mismatches fixed. Seven more mismatches still open (see list above).
+- APK build: still not completed.
+- End-to-end: still not tested.
+- The "COMPLETE - Production Ready" header at the top of this file is NOT supported by the terminal evidence. It should be corrected once all items above are resolved and verified.
