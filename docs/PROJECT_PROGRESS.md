@@ -4,15 +4,16 @@ Last updated: 2026-12-10 (Final Completion)
 
 ## Current Status
 
-- Project state: **COMPLETE** - Full-stack healthcare appointment platform with backend API and Flutter mobile app
-- Current phase: **Production Ready**
+- Project state: **API workflow end-to-end verified; mobile APK build still pending (network-blocked)**
+- Current phase: **Final integration — core appointment workflow verified against running backend**
 - Verification status:
-  - Backend: 7/7 suites passed, 19/19 tests passed.
-  - Flutter analyzer: 0 errors, 116 info/warnings (deprecated APIs, unused imports - non-blocking).
-  - Flutter tests: 3/3 passed (constants, storage keys, endpoints).
+  - Backend: 7/7 suites passed, 20/20 tests passed (added facility doctors/departments test).
+  - Flutter analyzer: 0 errors (116 info/warnings, pre-existing style lints).
+  - Flutter tests: 6/6 passed (3 existing + 3 new model-parsing tests).
   - Database migrations: 10/10 applied successfully.
   - Database seeds: 4/4 applied successfully.
-  - Docker infrastructure: docker-compose.yml with PostgreSQL 16 + backend services.
+  - End-to-end API smoke (seeded DB + backend on :5000): 21/21 checks passed — health, facility/doctor discovery incl. new endpoints, 4-role login, slots, book → doctor confirm, doctor/facility-admin/admin endpoints.
+  - APK build: NOT completed. Two `flutter build apk --debug` attempts timed out at 570s; services.gradle.org delivered ~6 KB/s, Google Maven ~1.3 KB/s, and the local `~/Desktop/appStore/gradle-9.3.1-all.zip` fails `unzip -t` (incomplete). Toolchain itself is healthy (`flutter doctor`: Android SDK OK).
 
 ## Project Overview
 
@@ -549,3 +550,204 @@ Flutter (Brave) -> Dio -> backend (port 5000) -> PostgreSQL -> success response 
 - `home_view.dart:190` RenderFlex overflow (150 px).
 - Logout button tap does not navigate.
 - APK build never completed.
+
+## Session Change Log - 2026-12-12 (Core workflow completion + E2E verification)
+
+Baseline re-verified at session start: backend 19/19 tests, `flutter analyze` 0 errors,
+`flutter test` 3/3. Mobile API port confirmed aligned everywhere at **5000**
+(`app_constants.dart` HEAD default, `backend/.env` `PORT=5000`, docker-compose `5000:5000`).
+
+### Backend changes
+
+- `GET /api/v1/facilities/:id/doctors` — paginated verified doctors of a facility
+  (404 for unknown/unverified facility). Implemented in
+  `directory.repository.js` / `directory.service.js` / `directory.controller.js` /
+  `directory.routes.js`, reusing the existing doctor-list query with `facilityId`.
+- `GET /api/v1/facilities/:id/departments` — active departments of a verified
+  facility (new `listDepartmentsByFacility` repository query; 404 as above).
+  These two endpoints are what the Flutter directory module already called.
+- Appointments list query now also selects
+  `p.first_name/p.last_name as patient_first_name/patient_last_name`
+  (`appointments.repository.js`) so clients can display patient names.
+- New integration test in `tests/integration/directory.test.js` covers both new
+  endpoints (incl. inactive-department exclusion and 404s).
+- Result: **20/20 backend tests pass (7 suites)** via `npm test`.
+
+### Mobile changes
+
+- `appointments_repository.dart`: `getAppointmentsForDoctor` /
+  `getAppointmentsForFacility` previously called non-existent
+  `GET /doctor/appointments` and `GET /facility-admin/appointments` with
+  snake_case date params. Both now call role-scoped `GET /appointments`
+  (the backend scopes by caller role).
+- `home_controller.dart`: removed invalid comma status filter
+  (`pending,approved` — backend accepts a single status enum); fetches
+  unfiltered and filters client-side.
+- Models (`facility.dart`, `doctor.dart`, `appointment.dart`, `user.dart`)
+  made defensive: directory list payloads omit `user_id`/timestamps and pg
+  returns DECIMAL `lat`/`lng` as strings — parsers previously crashed on
+  `null as String` casts. Appointment names now derive from
+  `doctor_first_name`/`patient_first_name` aliases. New
+  `test/unit/models_test.dart` (3 tests) covers all three payload shapes.
+- New repositories: `doctor_repository.dart` (`/doctor/overview|profile|availability|time-off`),
+  `facility_admin_repository.dart` (`/facility-admin/overview|facility|departments|doctors`),
+  `admin_repository.dart` (`/admin/overview|facilities|doctors|users` + verify PATCH).
+- New modules (previously empty directories):
+  - `doctor_dashboard` — overview stats, appointment requests with
+    confirm/reject(reason)/complete/no-show actions, weekly availability list.
+  - `facility_admin` — facility overview, doctors, departments, appointments
+    with the same decision actions.
+  - `sysadmin` — platform counts; Facilities/Doctors tabs list `pending`
+    entries with Verify/Reject; Users tab.
+  - Shared `core/widgets/appointment_action_card.dart` renders the actions,
+    showing buttons only for backend-allowed statuses.
+- Role routing: `AuthMiddleware.homeForRole` now returns the role dashboard
+  routes (`/doctor-dashboard`, `/facility-admin-dashboard`, `/sysadmin-dashboard`,
+  added in `app/routes.dart`); splash, login, and register navigate through it.
+- Result: `flutter analyze` **0 errors** (116 pre-existing info/warnings),
+  `flutter test` **6/6 passed**.
+
+### End-to-end verification (actual terminal run)
+
+Seeded the local PostgreSQL DB (`npm run seed`, 4/4), started the backend on
+port 5000, and ran a Python HTTP smoke script (`/tmp/kilo/e2e_smoke.py`):
+health, list/detail facilities, **new facility doctors/departments endpoints**,
+list doctors, patient/doctor/facility-admin/sysadmin logins, available slots
+for Mon 2026-12-14, book appointment (201, `pending`), doctor list shows the
+request, doctor confirms (`approved`), patient list shows doctor/patient
+names, `/doctor/overview`, `/doctor/availability`, `/facility-admin/overview`,
+`/admin/overview`, `/admin/facilities?status=pending`, `/admin/doctors?status=pending`.
+**21/21 checks passed.** (An initial run failed 2 checks because the script
+booked with doctor Dawit Alemu while logged in as Selam Tesfaye — script bug,
+fixed by using Dawit's seeded phone; the backend's FORBIDDEN_ACTION for the
+wrong doctor correctly proved authorization works.)
+
+### Not completed / still pending
+
+- **APK build**: attempted twice (`flutter build apk --debug`), each killed by
+  the 570s tool timeout while Gradle was still downloading. Measured:
+  services.gradle.org ~6 KB/s, dl.google.com ~1.3 KB/s;
+  `~/Desktop/appStore/gradle-9.3.1-all.zip` is incomplete (`unzip -t` fails).
+  Retry on a faster network, or seed a complete Gradle distribution.
+- In-app editing forms not yet built: doctor availability is a read-only list,
+  facility-admin screens are read + appointment actions (no facility/department
+  edit forms), sysadmin has no audit-log or reference-data screens.
+- Pre-existing uncommitted change kept as-is (not made in this session):
+  `backend/src/app.js` reflects any CORS origin (`origin: true`) — review
+  before production. The earlier uncommitted `api_response.dart` pagination
+  fix was kept and is covered by the passing tests.
+
+## Session Change Log - 2026-12-12/13 (Phases 2-10 completion)
+
+### Phase 2 — Authentication and user profiles
+- **Secure storage was an in-memory Map stub** (sessions died on restart).
+  Replaced with `flutter_secure_storage` 9.2.4 (platform keystore/keychain);
+  same public API in `core/storage/secure_storage.dart`.
+- Profile update fixed: both `ProfileRepository` and `AuthRepository`
+  PATCHed `PATCH /auth/me` (GET-only route). Now `PATCH /auth/profile`
+  (`Endpoints.profile`), unwrapping the `{user, patient, ...}` response.
+  Removed dead `uploadAvatar` (no backend route, no callers).
+- Doctor/facility-admin/sysadmin login: shared login + role routing from the
+  previous session (verified in E2E). Password-change view already had
+  validators; backend rejects a wrong current password (E2E-checked).
+
+### Phase 3 — Directory
+- Already complete + previous session's `/facilities/:id/doctors|departments`.
+  API mismatches found this session were in reviews/complaints (see Phase 8).
+
+### Phase 4 — Appointments
+- Already complete (booking, double-booking prevention + concurrency test,
+  history, cancel, doctor decisions, status display). E2E re-verified the
+  full book → confirm → complete path.
+
+### Phase 5 — Doctor dashboard (management added)
+- `DoctorRepository`: `updateProfile`, `addAvailability`, `deleteAvailability`,
+  `addTimeOff`, `deleteTimeOff`. Dashboard now has: editable profile,
+  assigned-facilities list, availability add (facility/weekday/time pickers)
+  + delete, time-off list/add/delete. Requests + approve/reject as before.
+
+### Phase 6 — Facility administrator (management added)
+- `FacilityAdminRepository`: facility update (PUT), department
+  create/deactivate, add doctor (with specialty picker), operating hours
+  GET/PUT (per-weekday editor merging into a 7-day PUT), closures
+  list/add/remove. Overview/appointments as before.
+- **Backend bug fixed:** `replaceHours` read back through the outer `db`
+  pool inside the transaction (separate connection, pre-commit state) so
+  `PUT /facility-admin/hours` returned `[]`. Now reads through `trx`.
+
+### Phase 7 — System administrator (management added)
+- `AdminRepository`: user status update, complaints list + status update,
+  audit logs, reference-data creation.
+- Sysadmin UI: Users tab gets Suspend/Activate; new Complaints tab
+  (open → in_review → resolved/dismissed, backend state machine enforced),
+  Audit tab, Reference tab (create region/city-with-region/specialty).
+  Verify doctors/facilities from before. Backend complaints now persist
+  `category/target_type/target_id` (validator + service + repository).
+
+### Phase 8 — Supporting features
+- Notifications + 24h reminders already existed; **reminders/pending-expiry
+  jobs were never started** — `server.js` now calls `startJobs()` /
+  `stopJobs()` on shutdown.
+- Reviews: fixed `ReviewsRepository` (facility/doctor review paths now use
+  `/reviews?facilityId=&doctorId=`; dropped `doctorRating`/`facilityRating`
+  params the validator rejects/ignores; removed `deleteReview` — no backend
+  route) and defensive `Review.fromJson`. UI: "Rate this appointment"
+  (stars + comment) on completed appointments. One review per appointment
+  and completed-only rules are enforced by the backend (E2E: duplicate → 409).
+- Complaints: fixed mobile payload (`description`/`targetType`/`targetId`
+  camelCase; was sending `body`/`target_type` the validator rejected).
+  UI: "Report a problem" on appointment details + new **My Complaints**
+  screen (list own + file new), linked from Profile.
+- Localization wired (was: unused .arb files): gen-l10n generation
+  (`lib/l10n/generated/`, `l10n.yaml`, `generate: true`, flutter_localizations),
+  persisted locale choice in secure storage, language picker in Profile
+  (English / አማርኛ), localized home navigation + dashboard titles.
+  Remaining hard-coded strings in secondary screens still need keys.
+
+### Phase 9 — Security and quality
+- Removed password-reset OTP `code` from backend logs (auth.service).
+- Mobile Dio logging redacted: debug interceptor no longer prints
+  Authorization headers or request/response bodies (passwords/tokens).
+- Backend: **20/20 tests pass** (one bcrypt-heavy lockout test needed an
+  explicit 30s Jest timeout under load; passes reliably now).
+- Flutter: **0 analyzer errors**, **7/7 tests pass** (added review/complaint
+  payload-parsing test; also fixed a real login-screen Row overflow at
+  narrow widths found while rendering screenshots).
+- Concurrency, RBAC, validation, secure storage: covered by suites + E2E.
+
+### Phase 10 — Final-year preparation
+- **ER diagram:** `docs/db/erd.png` was 0 bytes. Regenerated (27 tables,
+  relations from migrations) via Graphviz from new `docs/db/erd.dot`.
+- **Screenshots:** `docs/screenshots/{login,doctor_dashboard,facility_admin,sysadmin}.png`
+  rendered from the real views at phone size with fake repositories
+  (test-font renders). A real-device drive capture
+  (`mobile/integration_test/app_test.dart`) is committed but blocked here:
+  Linux build needs `libsecret-1-dev` (no passwordless sudo in this env).
+- **Presentation + demo script:** `docs/presentation.md` (15 slides + timed
+  live-demo script with seeded accounts).
+- Installation instructions in README verified/corrected (health URL now
+  `/api/v1/health`, Android-emulator `10.0.2.2` dart-define, Linux libsecret note).
+  OpenAPI/s Swagger already document all current routes incl. facility
+  doctors/departments.
+
+### Verification this session (actual runs)
+- Backend unit/integration/concurrency: `npm test` → **20/20 passed**.
+- Flutter: `flutter analyze` → **0 errors** (129 info/warnings, pre-existing style);
+  `flutter test` → **7/7 passed**.
+- Extended E2E vs seeded DB on current code (port 5001): **36/36 checks passed** —
+  profile update + wrong-password rejection, doctor profile/availability/time-off
+  CRUD, facility CRUD/department/hours/closure/add-doctor, book→confirm→complete→
+  review (+duplicate 409), complaint with target persisted → sysadmin
+  in_review→resolved (+invalid transition 409), user suspend/reactivate,
+  audit logs, region/city reference creation. Two defects found by the first
+  run (hours PUT returning `[]`; profile response unwrapping) were fixed and
+  re-verified.
+- APK build: still not completed in this environment (Gradle/Maven downloads
+  ~1-6 KB/s; see previous entry). Linux desktop build additionally blocked by
+  missing `libsecret-1-dev` system package.
+
+### Still pending
+- APK/device build on a normal network; FCM/APNs push delivery (in-app inbox
+  and device-token table exist); review *editing* UI (backend supports it
+  within 7 days); full-string localization of secondary screens; production
+  deployment + the pre-existing `origin: true` CORS flag in `backend/src/app.js`.
