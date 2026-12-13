@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/primary_button.dart';
+import '../../../../app/middleware.dart';
 import '../../../../app/routes.dart';
 import '../controllers/auth_controller.dart';
 
@@ -95,7 +96,11 @@ class LoginView extends StatelessWidget {
                         password: passwordController.text,
                       );
                       if (success) {
-                        Get.offAllNamed(Routes.home);
+                        Get.offAllNamed(
+                          AuthMiddleware.homeForRole(
+                            authController.currentUser.value?.role,
+                          ),
+                        );
                       } else {
                         Get.snackbar(
                           'Error',
@@ -109,8 +114,9 @@ class LoginView extends StatelessWidget {
                   },
                 )),
                 const SizedBox(height: 24),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     const Text(
                       'Don\'t have an account? ',

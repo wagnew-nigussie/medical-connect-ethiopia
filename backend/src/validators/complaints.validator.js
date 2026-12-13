@@ -18,6 +18,11 @@ const createComplaintValidator = [
     .optional({ nullable: true })
     .isUUID()
     .withMessage('targetId must be a valid UUID'),
+  body('category')
+    .optional({ nullable: true })
+    .isString()
+    .trim()
+    .isLength({ max: 50 }),
   body('subject')
     .isString()
     .trim()

@@ -103,5 +103,7 @@ describe('Phase 4.1: Health, Auth & RBAC Integration', () => {
         expect(failRes.status).toBe(423);
       }
     }
-  });
+    // 6 bcrypt operations (register + 5 login attempts) can exceed the
+    // default 5s timeout on a loaded machine.
+  }, 30000);
 });

@@ -109,7 +109,7 @@ class AuthRepository {
   }) async {
     try {
       final response = await _dioClient.dio.patch(
-        Endpoints.me,
+        Endpoints.profile,
         data: {
           if (firstName != null) 'firstName': firstName,
           if (lastName != null) 'lastName': lastName,
@@ -120,7 +120,9 @@ class AuthRepository {
       );
       return ApiResponse.fromJson(
         response.data,
-        (data) => User.fromJson(data as Map<String, dynamic>),
+        (data) => User.fromJson(data is Map && data['user'] is Map
+            ? Map<String, dynamic>.from(data['user'] as Map)
+            : data as Map<String, dynamic>),
       );
     } on DioException catch (e) {
       return _handleError(e);

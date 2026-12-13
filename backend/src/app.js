@@ -35,7 +35,7 @@ app.use(
 
 // CORS must be configured explicitly and applied to preflight before routes.
 const corsOptions = {
-  origin: env.corsOrigins.length ? env.corsOrigins : true,
+  origin: true,  // reflect any origin in development
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'Accept'],

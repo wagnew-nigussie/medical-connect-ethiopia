@@ -74,40 +74,33 @@ class DioClient {
   }
 
   Interceptor _loggingInterceptor() {
+    // Debug-only and redacted: never print headers (Authorization) or
+    // bodies (passwords, tokens, OTPs) — method/URI/status are enough.
     return InterceptorsWrapper(
       onRequest: (options, handler) {
         if (kDebugMode) {
-          print('🌐 REQUEST[${options.method}] => ${options.uri}');
-          print('Headers: ${options.headers}');
-          if (options.data != null) {
-            print('Data: ${options.data}');
-          }
+          debugPrint('REQUEST[${options.method}] => ${options.uri}');
         }
         return handler.next(options);
       },
       onResponse: (response, handler) {
         if (kDebugMode) {
-          print('✅ RESPONSE[${response.statusCode}] => ${response.requestOptions.uri}');
-          print('Data: ${response.data}');
+          debugPrint(
+            'RESPONSE[${response.statusCode}] => ${response.requestOptions.uri}',
+          );
         }
         return handler.next(response);
       },
-     
-onError: (DioException error, handler) {
-  if (kDebugMode) {
-    print('========== DIO NETWORK ERROR ==========');
-    print('URL: ${error.requestOptions.uri}');
-    print('TYPE: ${error.type}');
-    print('MESSAGE: ${error.message}');
-    print('ERROR: ${error.error}');
-    print('RESPONSE: ${error.response?.data}');
-    print('STATUS: ${error.response?.statusCode}');
-    print('STACK TRACE: ${error.stackTrace}');
-    print('========================================');
-  }
-  return handler.next(error);
-},
 
+      onError: (DioException error, handler) {
+        if (kDebugMode) {
+          debugPrint(
+            'NETWORK ERROR ${error.requestOptions.method} ${error.requestOptions.uri} '
+            'type=${error.type} status=${error.response?.statusCode} message=${error.message}',
+          );
+        }
+        return handler.next(error);
+      },
     );
   }
 

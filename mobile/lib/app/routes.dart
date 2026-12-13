@@ -16,12 +16,20 @@ import '../modules/notifications/views/notifications_view.dart';
 import '../modules/profile/views/profile_view.dart';
 import '../modules/profile/views/edit_profile_view.dart';
 import '../modules/profile/views/change_password_view.dart';
+import '../modules/doctor_dashboard/views/doctor_dashboard_view.dart';
+import '../modules/facility_admin/views/facility_admin_view.dart';
+import '../modules/sysadmin/views/sysadmin_view.dart';
+import '../modules/complaints/views/complaints_view.dart';
 import '../modules/auth/bindings/auth_binding.dart';
 import '../modules/home/bindings/home_binding.dart';
 import '../modules/directory/bindings/directory_binding.dart';
 import '../modules/appointments/bindings/appointments_binding.dart';
 import '../modules/notifications/bindings/notifications_binding.dart';
 import '../modules/profile/bindings/profile_binding.dart';
+import '../modules/doctor_dashboard/bindings/doctor_dashboard_binding.dart';
+import '../modules/facility_admin/bindings/facility_admin_binding.dart';
+import '../modules/sysadmin/bindings/sysadmin_binding.dart';
+import '../modules/complaints/bindings/complaints_binding.dart';
 
 class Routes {
   static const String splash = '/splash';
@@ -40,6 +48,10 @@ class Routes {
   static const String profile = '/profile';
   static const String editProfile = '/edit-profile';
   static const String changePassword = '/change-password';
+  static const String doctorDashboard = '/doctor-dashboard';
+  static const String facilityAdminDashboard = '/facility-admin-dashboard';
+  static const String sysadminDashboard = '/sysadmin-dashboard';
+  static const String myComplaints = '/my-complaints';
 
   static final List<GetPage> pages = [
     GetPage(
@@ -118,6 +130,26 @@ class Routes {
       name: changePassword,
       page: () => const ChangePasswordView(),
       binding: ProfileBinding(),
+    ),
+    GetPage(
+      name: doctorDashboard,
+      page: () => const DoctorDashboardView(),
+      binding: DoctorDashboardBinding(),
+    ),
+    GetPage(
+      name: facilityAdminDashboard,
+      page: () => const FacilityAdminView(),
+      binding: FacilityAdminBinding(),
+    ),
+    GetPage(
+      name: sysadminDashboard,
+      page: () => const SysadminView(),
+      binding: SysadminBinding(),
+    ),
+    GetPage(
+      name: myComplaints,
+      page: () => const ComplaintsView(),
+      binding: ComplaintsBinding(),
     ),
   ];
 }

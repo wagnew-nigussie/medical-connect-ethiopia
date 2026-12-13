@@ -28,7 +28,7 @@ class ProfileRepository {
   }) async {
     try {
       final response = await _dioClient.dio.patch(
-        Endpoints.me,
+        Endpoints.profile,
         data: {
           if (firstName != null) 'firstName': firstName,
           if (lastName != null) 'lastName': lastName,
@@ -39,7 +39,9 @@ class ProfileRepository {
       );
       return ApiResponse.fromJson(
         response.data,
-        (data) => User.fromJson(data as Map<String, dynamic>),
+        (data) => User.fromJson(data is Map && data['user'] is Map
+            ? Map<String, dynamic>.from(data['user'] as Map)
+            : data as Map<String, dynamic>),
       );
     } on DioException catch (e) {
       return _handleError(e);
@@ -57,22 +59,6 @@ class ProfileRepository {
           'currentPassword': currentPassword,
           'newPassword': newPassword,
         },
-      );
-      return ApiResponse(success: true);
-    } on DioException catch (e) {
-      return _handleError(e);
-    }
-  }
-
-  Future<ApiResponse<void>> uploadAvatar(String filePath) async {
-    try {
-      final formData = FormData.fromMap({
-        'avatar': await MultipartFile.fromFile(filePath),
-      });
-      await _dioClient.dio.post(
-        '${Endpoints.baseUrl}/users/avatar',
-        data: formData,
-        options: Options(headers: {'Content-Type': 'multipart/form-data'}),
       );
       return ApiResponse(success: true);
     } on DioException catch (e) {

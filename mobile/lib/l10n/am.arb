@@ -14,5 +14,10 @@
   "bookAppointment": "ቀጠሮ ያስይዙ",
   "cancel": "ሰርዝ",
   "confirm": "አረጋግጥ",
-  "retry": "እንደገና ይሞክሩ"
+  "retry": "እንደገና ይሞክሩ",
+  "doctorDashboard": "የሀኪም ዳሽቦርድ",
+  "facilityAdmin": "የተቋም አስተዳዳሪ",
+  "adminDashboard": "የስርዓት አስተዳደር",
+  "myComplaints": "ቅሬታዎቼ",
+  "language": "ቋንቋ"
 }

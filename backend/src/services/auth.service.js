@@ -297,9 +297,9 @@ async function forgotPassword({ identifier }, ipAddress) {
   });
 
   // In a real deployment this is delivered by SMS/e-mail. In development the
-  // code is returned (and logged) so the flow can be exercised end-to-end.
+  // code is returned in the response (never logged — logs leave the server).
   if (env.exposeOtpInResponse) {
-    logger.info('Password reset code generated', { userId: user.id, code });
+    logger.info('Password reset code generated', { userId: user.id });
   }
 
   await writeAuditLog({

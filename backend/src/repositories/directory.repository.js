@@ -235,6 +235,13 @@ async function findDoctorById(id) {
   return { ...doctor, facilities };
 }
 
+async function listDepartmentsByFacility(facilityId) {
+  return db('departments')
+    .select('id', 'facility_id', 'name', 'description', 'is_active')
+    .where({ facility_id: facilityId, is_active: true })
+    .orderBy('name', 'asc');
+}
+
 module.exports = {
   listRegions,
   listCities,
@@ -243,4 +250,5 @@ module.exports = {
   findFacilityById,
   listDoctors,
   findDoctorById,
+  listDepartmentsByFacility,
 };

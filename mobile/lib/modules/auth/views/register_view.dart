@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/primary_button.dart';
+import '../../../../app/middleware.dart';
 import '../../../../app/routes.dart';
 import '../controllers/auth_controller.dart';
 
@@ -175,7 +176,11 @@ class _RegisterViewState extends State<RegisterView> {
                               : null,
                         );
                         if (success) {
-                          Get.offAllNamed(Routes.home);
+                          Get.offAllNamed(
+                            AuthMiddleware.homeForRole(
+                              authController.currentUser.value?.role,
+                            ),
+                          );
                         } else {
                           Get.snackbar(
                             'Error',

@@ -44,11 +44,7 @@ class ApiError {
   final String message;
   final String? code;
 
-  ApiError({
-    required this.field,
-    required this.message,
-    this.code,
-  });
+  ApiError({required this.field, required this.message, this.code});
 
   factory ApiError.fromJson(Map<String, dynamic> json) {
     return ApiError(
@@ -59,11 +55,7 @@ class ApiError {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'field': field,
-      'message': message,
-      'code': code,
-    };
+    return {'field': field, 'message': message, 'code': code};
   }
 }
 
@@ -90,18 +82,42 @@ class PaginatedResponse<T> {
     Map<String, dynamic> json,
     T Function(Object?) fromJsonT,
   ) {
-    final data = json['data'] as Map<String, dynamic>? ?? {};
+    final data = json['data'] is Map
+        ? Map<String, dynamic>.from(json['data'] as Map)
+        : json;
+
+    final meta = data['meta'] is Map
+        ? Map<String, dynamic>.from(data['meta'] as Map)
+        : json['meta'] is Map
+        ? Map<String, dynamic>.from(json['meta'] as Map)
+        : data;
+
+    final page = _toInt(meta['page'], 1);
+    final limit = _toInt(meta['limit'], 20);
+    final total = _toInt(meta['total'], 0);
+    final totalPages = _toInt(
+      meta['totalPages'],
+      total == 0 ? 1 : (total / limit).ceil(),
+    );
+
     return PaginatedResponse<T>(
-      items: (data['items'] as List<dynamic>?)
-              ?.map((e) => fromJsonT(e))
+      items:
+          (data['items'] as List<dynamic>?)
+              ?.map((item) => fromJsonT(item))
               .toList() ??
           [],
-      total: data['total'] as int? ?? 0,
-      page: data['page'] as int? ?? 1,
-      limit: data['limit'] as int? ?? 20,
-      totalPages: data['totalPages'] as int? ?? 1,
-      hasNextPage: data['hasNextPage'] as bool? ?? false,
-      hasPrevPage: data['hasPrevPage'] as bool? ?? false,
+      total: total,
+      page: page,
+      limit: limit,
+      totalPages: totalPages,
+      hasNextPage: meta['hasNextPage'] as bool? ?? page < totalPages,
+      hasPrevPage: meta['hasPrevPage'] as bool? ?? page > 1,
     );
+  }
+
+  static int _toInt(dynamic value, int fallback) {
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    return int.tryParse(value?.toString() ?? '') ?? fallback;
   }
 }

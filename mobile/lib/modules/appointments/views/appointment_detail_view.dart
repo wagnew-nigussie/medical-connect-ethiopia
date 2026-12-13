@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../../app/routes.dart';
+import '../../../../data/repositories/complaints_repository.dart';
+import '../../../../data/repositories/reviews_repository.dart';
 import '../controllers/appointments_controller.dart';
 
 class AppointmentDetailView extends StatelessWidget {
@@ -233,10 +235,147 @@ class AppointmentDetailView extends StatelessWidget {
                   ],
                 ),
               ],
+
+              // Patient feedback: review completed visits, report problems anytime.
+              if (appointment.status == 'completed') ...[
+                const SizedBox(height: 24),
+                _buildSectionTitle('Feedback'),
+                const SizedBox(height: 12),
+                ElevatedButton.icon(
+                  onPressed: () => _showReviewDialog(context, appointment.id),
+                  icon: const Icon(Icons.star_outline),
+                  label: const Text('Rate this appointment'),
+                ),
+              ],
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: () => _showComplaintDialog(context, appointment.id),
+                icon: const Icon(Icons.report_outlined),
+                label: const Text('Report a problem'),
+              ),
             ],
           ),
         );
       }),
+    );
+  }
+
+  void _showReviewDialog(BuildContext context, String appointmentId) {
+    var rating = 5;
+    final comment = TextEditingController();
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setState) => AlertDialog(
+          title: const Text('Rate this appointment'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(5, (i) {
+                  return IconButton(
+                    icon: Icon(
+                      i < rating ? Icons.star : Icons.star_border,
+                      color: Colors.amber,
+                      size: 36,
+                    ),
+                    onPressed: () => setState(() => rating = i + 1),
+                  );
+                }),
+              ),
+              TextField(
+                controller: comment,
+                maxLines: 3,
+                decoration: const InputDecoration(
+                  labelText: 'Comment (optional)',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
+            ElevatedButton(
+              onPressed: () async {
+                Get.back();
+                final res = await ReviewsRepository().createReview(
+                  appointmentId: appointmentId,
+                  rating: rating,
+                  comment: comment.text.trim().isEmpty ? null : comment.text.trim(),
+                );
+                Get.snackbar(
+                  res.success ? 'Thank you' : 'Error',
+                  res.success
+                      ? 'Review submitted'
+                      : (res.message ?? 'Could not submit review'),
+                  snackPosition: SnackPosition.BOTTOM,
+                );
+              },
+              child: const Text('Submit'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showComplaintDialog(BuildContext context, String appointmentId) {
+    final subject = TextEditingController();
+    final description = TextEditingController();
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Report a problem'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: subject,
+              decoration: const InputDecoration(
+                labelText: 'Subject',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: description,
+              maxLines: 4,
+              decoration: const InputDecoration(
+                labelText: 'Description',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
+          ElevatedButton(
+            onPressed: () async {
+              if (subject.text.trim().isEmpty || description.text.trim().isEmpty) {
+                Get.snackbar('Error', 'Subject and description are required',
+                    snackPosition: SnackPosition.BOTTOM);
+                return;
+              }
+              Get.back();
+              final res = await ComplaintsRepository().createComplaint(
+                subject: subject.text.trim(),
+                body: description.text.trim(),
+                targetType: 'appointment',
+                targetId: appointmentId,
+              );
+              Get.snackbar(
+                res.success ? 'Submitted' : 'Error',
+                res.success
+                    ? 'Complaint submitted'
+                    : (res.message ?? 'Could not submit complaint'),
+                snackPosition: SnackPosition.BOTTOM,
+              );
+            },
+            child: const Text('Submit'),
+          ),
+        ],
+      ),
     );
   }
 

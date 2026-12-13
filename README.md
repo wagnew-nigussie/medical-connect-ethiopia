@@ -137,8 +137,8 @@ docker-compose exec backend npm run migrate
 # Seed database (optional)
 docker-compose exec backend npm run seed
 
-# Backend API available at http://localhost:5000
-# Health check: http://localhost:5000/health
+# Backend API available at http://localhost:5000/api/v1
+# Health check: http://localhost:5000/api/v1/health
 ```
 
 ### Local Development (Backend)
@@ -175,7 +175,9 @@ cd mobile
 flutter pub get
 
 # Run on connected device/emulator
-flutter run
+# (Android emulator cannot reach host localhost — point at the host alias:)
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:5000/api/v1
+# Linux desktop builds additionally need: sudo apt install libsecret-1-dev
 
 # Run tests
 flutter test

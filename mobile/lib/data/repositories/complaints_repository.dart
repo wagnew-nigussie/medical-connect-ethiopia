@@ -34,18 +34,22 @@ class Complaint {
 
   factory Complaint.fromJson(Map<String, dynamic> json) {
     return Complaint(
-      id: json['id'] as String,
-      userId: json['user_id'] as String,
-      subject: json['subject'] as String,
-      body: json['body'] as String,
-      status: json['status'] as String,
+      id: json['id'] as String? ?? '',
+      userId: json['user_id'] as String? ?? '',
+      subject: json['subject'] as String? ?? '',
+      body: json['body'] as String? ?? json['description'] as String? ?? '',
+      status: json['status'] as String? ?? '',
       category: json['category'] as String?,
       targetType: json['target_type'] as String?,
       targetId: json['target_id'] as String?,
       resolutionNote: json['resolution_note'] as String?,
-      handledAt: json['handled_at'] != null ? DateTime.parse(json['handled_at'] as String) : null,
-      createdAt: DateTime.parse(json['created_at'] as String),
-      updatedAt: DateTime.parse(json['updated_at'] as String),
+      handledAt: json['handled_at'] != null
+          ? DateTime.tryParse(json['handled_at'] as String)
+          : null,
+      createdAt: DateTime.tryParse(json['created_at'] as String? ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
+      updatedAt: DateTime.tryParse(json['updated_at'] as String? ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
     );
   }
 
@@ -70,12 +74,12 @@ class Complaint {
     switch (status) {
       case 'open':
         return 'Open';
-      case 'in_progress':
-        return 'In Progress';
+      case 'in_review':
+        return 'In Review';
       case 'resolved':
         return 'Resolved';
-      case 'closed':
-        return 'Closed';
+      case 'dismissed':
+        return 'Dismissed';
       default:
         return status;
     }
@@ -130,10 +134,10 @@ class ComplaintsRepository {
         Endpoints.complaints,
         data: {
           'subject': subject,
-          'body': body,
+          'description': body,
           if (category != null) 'category': category,
-          if (targetType != null) 'target_type': targetType,
-          if (targetId != null) 'target_id': targetId,
+          if (targetType != null) 'targetType': targetType,
+          if (targetId != null) 'targetId': targetId,
         },
       );
       return ApiResponse.fromJson(

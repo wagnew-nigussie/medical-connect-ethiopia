@@ -195,22 +195,21 @@ class AppointmentsRepository {
     }
   }
 
+  // The backend scopes GET /appointments by the caller's role
+  // (patient/doctor/facility_admin/sysadmin), so doctor and facility-admin
+  // appointment lists use the same endpoint as getMyAppointments.
   Future<ApiResponse<PaginatedResponse<Appointment>>> getAppointmentsForDoctor({
     String? status,
-    String? dateFrom,
-    String? dateTo,
     int page = 1,
     int limit = 20,
   }) async {
     try {
       final response = await _dioClient.dio.get(
-        Endpoints.doctorAppointments,
+        Endpoints.appointments,
         queryParameters: {
           'page': page,
           'limit': limit,
           if (status != null) 'status': status,
-          if (dateFrom != null) 'date_from': dateFrom,
-          if (dateTo != null) 'date_to': dateTo,
         },
       );
       return ApiResponse.fromJson(
@@ -227,20 +226,16 @@ class AppointmentsRepository {
 
   Future<ApiResponse<PaginatedResponse<Appointment>>> getAppointmentsForFacility({
     String? status,
-    String? dateFrom,
-    String? dateTo,
     int page = 1,
     int limit = 20,
   }) async {
     try {
       final response = await _dioClient.dio.get(
-        Endpoints.facilityAdminAppointments,
+        Endpoints.appointments,
         queryParameters: {
           'page': page,
           'limit': limit,
           if (status != null) 'status': status,
-          if (dateFrom != null) 'date_from': dateFrom,
-          if (dateTo != null) 'date_to': dateTo,
         },
       );
       return ApiResponse.fromJson(

@@ -17,6 +17,9 @@ async function createComplaint(currentUser, payload, ipAddress) {
       userId: currentUser.id,
       subject: payload.subject,
       body: payload.description,
+      category: payload.category ?? null,
+      targetType: payload.targetType ?? null,
+      targetId: payload.targetId ?? null,
     })
   );
 

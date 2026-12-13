@@ -24,8 +24,11 @@ class AuthMiddleware extends GetMiddleware {
   static String homeForRole(String? role) {
     switch (role) {
       case 'doctor':
+        return Routes.doctorDashboard;
       case 'facility_admin':
+        return Routes.facilityAdminDashboard;
       case 'sysadmin':
+        return Routes.sysadminDashboard;
       case 'patient':
       default:
         return Routes.home;

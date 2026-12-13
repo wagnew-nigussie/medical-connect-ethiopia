@@ -1,12 +1,17 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../core/theme/app_theme.dart';
+import '../l10n/generated/app_localizations.dart';
 import 'routes.dart';
 import '../modules/auth/bindings/auth_binding.dart';
 import '../core/network/dio_client.dart';
 
 class MedicalConnectApp extends StatelessWidget {
-  const MedicalConnectApp({super.key});
+  final Locale initialLocale;
+
+  const MedicalConnectApp({super.key, required this.initialLocale});
 
   @override
   Widget build(BuildContext context) {
@@ -24,6 +29,10 @@ class MedicalConnectApp extends StatelessWidget {
       initialBinding: AuthBinding(),
       defaultTransition: Transition.fadeIn,
       transitionDuration: const Duration(milliseconds: 300),
+      locale: initialLocale,
+      fallbackLocale: const Locale('en'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
     );
   }
 }

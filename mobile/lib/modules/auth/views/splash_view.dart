@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../core/storage/secure_storage.dart';
+import '../../../../app/middleware.dart';
 import '../../../../app/routes.dart';
 
 class SplashView extends StatefulWidget {
@@ -41,7 +42,9 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
       final hasTokens = await SecureStorage.isLoggedIn();
       if (!mounted) return;
       if (hasTokens) {
-        Get.offAllNamed(Routes.home);
+        final role = await SecureStorage.getUserRole();
+        if (!mounted) return;
+        Get.offAllNamed(AuthMiddleware.homeForRole(role));
       } else {
         Get.offAllNamed(Routes.login);
       }

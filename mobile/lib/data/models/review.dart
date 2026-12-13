@@ -27,17 +27,20 @@ class Review {
 
   factory Review.fromJson(Map<String, dynamic> json) {
     return Review(
-      id: json['id'] as String,
-      appointmentId: json['appointment_id'] as String,
-      patientId: json['patient_id'] as String,
+      id: json['id'] as String? ?? '',
+      appointmentId: json['appointment_id'] as String? ?? '',
+      patientId: json['patient_id'] as String? ?? '',
       patientName: json['patient_name'] ?? json['patient']?['full_name'] as String? ?? '',
-      rating: json['rating'] as int,
-      doctorRating: json['doctor_rating'] as int?,
-      facilityRating: json['facility_rating'] as int?,
+      rating: (json['rating'] as num?)?.toInt() ?? 0,
+      doctorRating: (json['doctor_rating'] as num?)?.toInt(),
+      facilityRating: (json['facility_rating'] as num?)?.toInt(),
       comment: json['comment'] as String?,
-      editableUntil: DateTime.parse(json['editable_until'] as String),
-      createdAt: DateTime.parse(json['created_at'] as String),
-      updatedAt: DateTime.parse(json['updated_at'] as String),
+      editableUntil: DateTime.tryParse(json['editable_until'] as String? ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
+      createdAt: DateTime.tryParse(json['created_at'] as String? ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
+      updatedAt: DateTime.tryParse(json['updated_at'] as String? ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
     );
   }
 

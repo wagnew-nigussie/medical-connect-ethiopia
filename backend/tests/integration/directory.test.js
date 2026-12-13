@@ -139,4 +139,72 @@ describe('Phase 4.2: Reference Data & Public Directory Integration', () => {
     const missingRes = await request(app).get('/api/v1/facilities/00000000-0000-0000-0000-000000000000');
     expect(missingRes.status).toBe(404);
   });
+
+  test('lists doctors and active departments for a facility; 404 for unknown facility', async () => {
+    const [region] = await db('regions').insert({ name: 'Oromia' }).returning('*');
+    const [city] = await db('cities')
+      .insert({ name: 'Adama', region_id: region.id })
+      .returning('*');
+    const [specialty] = await db('specialties')
+      .insert({ name: 'Pediatrics' })
+      .returning('*');
+
+    const [facility] = await db('facilities')
+      .insert({
+        name: 'Adama General Hospital',
+        type: 'hospital',
+        city_id: city.id,
+        address: 'Main Road, Adama',
+        phone: '+251221110001',
+        status: 'verified',
+      })
+      .returning('*');
+
+    const [docUser] = await db('users')
+      .insert({
+        phone: '+251922000011',
+        email: 'dr.sara@example.com',
+        password_hash: 'hashed_test_password',
+        role: 'doctor',
+        status: 'active',
+      })
+      .returning('*');
+
+    const [doctor] = await db('doctors')
+      .insert({
+        user_id: docUser.id,
+        first_name: 'Sara',
+        last_name: 'Bekele',
+        specialty_id: specialty.id,
+        license_no: 'ETH-MED-2002',
+        verification_status: 'verified',
+      })
+      .returning('*');
+
+    await db('doctor_facilities').insert({
+      doctor_id: doctor.id,
+      facility_id: facility.id,
+    });
+
+    await db('departments').insert([
+      { facility_id: facility.id, name: 'Internal Medicine', is_active: true },
+      { facility_id: facility.id, name: 'Closed Ward', is_active: false },
+    ]);
+
+    const docsRes = await request(app).get(`/api/v1/facilities/${facility.id}/doctors`);
+    expect(docsRes.status).toBe(200);
+    expect(docsRes.body.success).toBe(true);
+    expect(docsRes.body.data.items).toHaveLength(1);
+    expect(docsRes.body.data.items[0].last_name).toBe('Bekele');
+    expect(docsRes.body.data.meta.total).toBe(1);
+
+    const deptsRes = await request(app).get(`/api/v1/facilities/${facility.id}/departments`);
+    expect(deptsRes.status).toBe(200);
+    expect(deptsRes.body.data).toHaveLength(1);
+    expect(deptsRes.body.data[0].name).toBe('Internal Medicine');
+
+    const missingId = '00000000-0000-0000-0000-000000000000';
+    expect((await request(app).get(`/api/v1/facilities/${missingId}/doctors`)).status).toBe(404);
+    expect((await request(app).get(`/api/v1/facilities/${missingId}/departments`)).status).toBe(404);
+  });
 });

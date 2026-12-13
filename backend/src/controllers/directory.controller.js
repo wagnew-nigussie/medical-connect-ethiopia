@@ -36,6 +36,16 @@ const doctorById = asyncHandler(async (req, res) => {
   res.status(200).json({ success: true, data });
 });
 
+const facilityDoctors = asyncHandler(async (req, res) => {
+  const data = await directoryService.getFacilityDoctors(req.params.id, req.query);
+  res.status(200).json({ success: true, data });
+});
+
+const facilityDepartments = asyncHandler(async (req, res) => {
+  const data = await directoryService.getFacilityDepartments(req.params.id);
+  res.status(200).json({ success: true, data });
+});
+
 module.exports = {
   regions,
   cities,
@@ -44,4 +54,6 @@ module.exports = {
   facilityById,
   doctors,
   doctorById,
+  facilityDoctors,
+  facilityDepartments,
 };

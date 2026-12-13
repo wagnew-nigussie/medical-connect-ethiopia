@@ -147,7 +147,9 @@ async function listAppointments({ role, userId, status, limit, offset }) {
       'a.*',
       'd.first_name as doctor_first_name',
       'd.last_name as doctor_last_name',
-      'f.name as facility_name'
+      'f.name as facility_name',
+      'p.first_name as patient_first_name',
+      'p.last_name as patient_last_name'
     )
     .orderBy('a.slot_start', 'desc')
     .limit(limit)

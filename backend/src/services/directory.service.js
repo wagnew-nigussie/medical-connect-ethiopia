@@ -65,6 +65,17 @@ async function getDoctorById(id) {
   return doctor;
 }
 
+async function getFacilityDoctors(id, query) {
+  await getFacilityById(id);
+
+  return getDoctors({ ...query, facilityId: id });
+}
+
+async function getFacilityDepartments(id) {
+  await getFacilityById(id);
+  return directoryRepo.listDepartmentsByFacility(id);
+}
+
 module.exports = {
   getRegions,
   getCities,
@@ -73,4 +84,6 @@ module.exports = {
   getFacilityById,
   getDoctors,
   getDoctorById,
+  getFacilityDoctors,
+  getFacilityDepartments,
 };

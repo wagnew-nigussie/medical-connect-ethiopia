@@ -59,12 +59,16 @@ class HomeController extends GetxController {
 
   Future<void> loadUpcomingAppointments() async {
     try {
+      // Backend accepts a single status value, not a comma list.
       final response = await _appointmentsRepository.getMyAppointments(
-        status: 'pending,approved',
-        limit: 5,
+        limit: 20,
       );
       if (response.success && response.data != null) {
-        upcomingAppointments.assignAll(response.data!.items);
+        upcomingAppointments.assignAll(
+          response.data!.items
+              .where((a) => a.status == 'pending' || a.status == 'approved')
+              .take(5),
+        );
       }
     } catch (e) {
       errorMessage.value = e.toString();

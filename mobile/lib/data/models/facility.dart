@@ -37,22 +37,29 @@ class Facility {
 
   factory Facility.fromJson(Map<String, dynamic> json) {
     return Facility(
-      id: json['id'] as String,
-      name: json['name'] as String,
-      type: json['type'] as String,
-      cityId: json['city_id'] as String,
+      id: json['id'] as String? ?? '',
+      name: json['name'] as String? ?? '',
+      type: json['type'] as String? ?? '',
+      cityId: json['city_id'] as String? ?? '',
       cityName: json['city_name'] ?? json['city']?['name'] as String? ?? '',
       regionName: json['region_name'] ?? json['city']?['region']?['name'] as String? ?? '',
-      address: json['address'] as String,
-      latitude: json['lat'] != null ? (json['lat'] as num).toDouble() : null,
-      longitude: json['lng'] != null ? (json['lng'] as num).toDouble() : null,
+      address: json['address'] as String? ?? '',
+      // pg returns DECIMAL columns as strings.
+      latitude: json['lat'] is num
+          ? (json['lat'] as num).toDouble()
+          : double.tryParse(json['lat']?.toString() ?? ''),
+      longitude: json['lng'] is num
+          ? (json['lng'] as num).toDouble()
+          : double.tryParse(json['lng']?.toString() ?? ''),
       phone: json['phone'] as String?,
-      status: json['status'] as String,
+      status: json['status'] as String? ?? '',
       description: json['description'] as String?,
       averageRating: json['average_rating'] != null ? (json['average_rating'] as num).toDouble() : null,
       reviewCount: json['review_count'] as int?,
-      createdAt: DateTime.parse(json['created_at'] as String),
-      updatedAt: DateTime.parse(json['updated_at'] as String),
+      createdAt: DateTime.tryParse(json['created_at'] as String? ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
+      updatedAt: DateTime.tryParse(json['updated_at'] as String? ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
     );
   }
 

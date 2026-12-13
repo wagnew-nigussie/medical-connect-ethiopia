@@ -32,8 +32,6 @@ class ReviewsRepository {
   Future<ApiResponse<Review>> createReview({
     required String appointmentId,
     required int rating,
-    int? doctorRating,
-    int? facilityRating,
     String? comment,
   }) async {
     try {
@@ -42,8 +40,6 @@ class ReviewsRepository {
         data: {
           'appointmentId': appointmentId,
           'rating': rating,
-          if (doctorRating != null) 'doctorRating': doctorRating,
-          if (facilityRating != null) 'facilityRating': facilityRating,
           if (comment != null) 'comment': comment,
         },
       );
@@ -59,8 +55,6 @@ class ReviewsRepository {
   Future<ApiResponse<Review>> updateReview({
     required String id,
     int? rating,
-    int? doctorRating,
-    int? facilityRating,
     String? comment,
   }) async {
     try {
@@ -68,8 +62,6 @@ class ReviewsRepository {
         Endpoints.reviewDetail(id),
         data: {
           if (rating != null) 'rating': rating,
-          if (doctorRating != null) 'doctorRating': doctorRating,
-          if (facilityRating != null) 'facilityRating': facilityRating,
           if (comment != null) 'comment': comment,
         },
       );
@@ -82,15 +74,6 @@ class ReviewsRepository {
     }
   }
 
-  Future<ApiResponse<void>> deleteReview(String id) async {
-    try {
-      await _dioClient.dio.delete(Endpoints.reviewDetail(id));
-      return ApiResponse(success: true);
-    } on DioException catch (e) {
-      return _handleError(e);
-    }
-  }
-
   Future<ApiResponse<PaginatedResponse<Review>>> getFacilityReviews({
     required String facilityId,
     int page = 1,
@@ -98,8 +81,8 @@ class ReviewsRepository {
   }) async {
     try {
       final response = await _dioClient.dio.get(
-        '${Endpoints.facilities}/$facilityId/reviews',
-        queryParameters: {'page': page, 'limit': limit},
+        Endpoints.reviews,
+        queryParameters: {'facilityId': facilityId, 'page': page, 'limit': limit},
       );
       return ApiResponse.fromJson(
         response.data,
@@ -120,8 +103,8 @@ class ReviewsRepository {
   }) async {
     try {
       final response = await _dioClient.dio.get(
-        '${Endpoints.doctors}/$doctorId/reviews',
-        queryParameters: {'page': page, 'limit': limit},
+        Endpoints.reviews,
+        queryParameters: {'doctorId': doctorId, 'page': page, 'limit': limit},
       );
       return ApiResponse.fromJson(
         response.data,

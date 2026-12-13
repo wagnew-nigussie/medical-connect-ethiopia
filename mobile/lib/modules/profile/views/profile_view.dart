@@ -5,6 +5,8 @@ import '../../../../app/routes.dart';
 import '../controllers/profile_controller.dart';
 import '../../../../modules/auth/controllers/auth_controller.dart';
 import '../../../core/storage/secure_storage.dart';
+import '../../../core/localization/locale_controller.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 class ProfileView extends StatelessWidget {
   const ProfileView({super.key});
@@ -147,6 +149,12 @@ class ProfileView extends StatelessWidget {
                     subtitle: 'Manage notification preferences',
                     onTap: () => Get.toNamed(Routes.notifications),
                   ),
+                  _SettingsItem(
+                    icon: Icons.report_outlined,
+                    title: 'My Complaints',
+                    subtitle: 'View and file complaints',
+                    onTap: () => Get.toNamed(Routes.myComplaints),
+                  ),
                 ],
               ),
               const SizedBox(height: 24),
@@ -158,9 +166,13 @@ class ProfileView extends StatelessWidget {
                 children: [
                   _SettingsItem(
                     icon: Icons.language,
-                    title: 'Language',
-                    subtitle: 'English',
-                    trailing: const Text('English', style: TextStyle(color: Color(0xFF757575))),
+                    title: AppLocalizations.of(context)!.language,
+                    subtitle: Get.find<LocaleController>().languageName,
+                    trailing: Text(
+                      Get.find<LocaleController>().languageName,
+                      style: const TextStyle(color: Color(0xFF757575)),
+                    ),
+                    onTap: () => _showLanguagePicker(context),
                   ),
                   _SettingsItem(
                     icon: Icons.dark_mode_outlined,
@@ -221,6 +233,41 @@ class ProfileView extends StatelessWidget {
           ),
         );
       }),
+    );
+  }
+
+  void _showLanguagePicker(BuildContext context) {
+    final localeController = Get.find<LocaleController>();
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(AppLocalizations.of(context)!.language),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              title: const Text('English'),
+              trailing: localeController.locale.value.languageCode == 'en'
+                  ? const Icon(Icons.check)
+                  : null,
+              onTap: () async {
+                Get.back();
+                await localeController.setLocale('en');
+              },
+            ),
+            ListTile(
+              title: const Text('አማርኛ'),
+              trailing: localeController.locale.value.languageCode == 'am'
+                  ? const Icon(Icons.check)
+                  : null,
+              onTap: () async {
+                Get.back();
+                await localeController.setLocale('am');
+              },
+            ),
+          ],
+        ),
+      ),
     );
   }
 

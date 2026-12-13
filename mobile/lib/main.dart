@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'app/app.dart';
+import 'core/localization/locale_controller.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -23,5 +24,8 @@ void main() async {
     ),
   );
 
-  runApp(const MedicalConnectApp());
+  final localeController = Get.put(LocaleController(), permanent: true);
+  await localeController.load();
+
+  runApp(MedicalConnectApp(initialLocale: localeController.locale.value));
 }

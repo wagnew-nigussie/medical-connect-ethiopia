@@ -8,6 +8,7 @@ class Endpoints {
   static String get logout => '$baseUrl${AppConstants.authEndpoint}${AppConstants.logoutPath}';
   static String get refresh => '$baseUrl${AppConstants.authEndpoint}${AppConstants.refreshPath}';
   static String get me => '$baseUrl${AppConstants.authEndpoint}${AppConstants.mePath}';
+  static String get profile => '$baseUrl${AppConstants.authEndpoint}/profile';
   static String get forgotPassword => '$baseUrl${AppConstants.authEndpoint}${AppConstants.forgotPasswordPath}';
   static String get resetPassword => '$baseUrl${AppConstants.authEndpoint}${AppConstants.resetPasswordPath}';
   static String get changePassword => '$baseUrl${AppConstants.authEndpoint}${AppConstants.changePasswordPath}';

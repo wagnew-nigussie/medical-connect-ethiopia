@@ -44,26 +44,36 @@ class Appointment {
   });
 
   factory Appointment.fromJson(Map<String, dynamic> json) {
+    final doctorName = json['doctor_name'] as String? ??
+        json['doctor']?['full_name'] as String? ??
+        '${json['doctor_first_name'] ?? ''} ${json['doctor_last_name'] ?? ''}'.trim();
+    final patientName = json['patient_name'] as String? ??
+        json['patient']?['full_name'] as String? ??
+        '${json['patient_first_name'] ?? ''} ${json['patient_last_name'] ?? ''}'.trim();
     return Appointment(
-      id: json['id'] as String,
-      patientId: json['patient_id'] as String,
-      patientName: json['patient_name'] ?? json['patient']?['full_name'] as String? ?? '',
-      doctorId: json['doctor_id'] as String,
-      doctorName: json['doctor_name'] ?? json['doctor']?['full_name'] as String? ?? '',
-      facilityId: json['facility_id'] as String,
+      id: json['id'] as String? ?? '',
+      patientId: json['patient_id'] as String? ?? '',
+      patientName: patientName,
+      doctorId: json['doctor_id'] as String? ?? '',
+      doctorName: doctorName,
+      facilityId: json['facility_id'] as String? ?? '',
       facilityName: json['facility_name'] ?? json['facility']?['name'] as String? ?? '',
-      slotStart: DateTime.parse(json['slot_start'] as String),
-      slotEnd: DateTime.parse(json['slot_end'] as String),
-      status: json['status'] as String,
+      slotStart: DateTime.tryParse(json['slot_start'] as String? ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
+      slotEnd: DateTime.tryParse(json['slot_end'] as String? ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
+      status: json['status'] as String? ?? '',
       reasonForVisit: json['reason_for_visit'] as String?,
       rejectionReason: json['rejection_reason'] as String?,
       cancellationReason: json['cancellation_reason'] as String?,
       rescheduleOf: json['reschedule_of'] as String?,
       rescheduleCount: json['reschedule_count'] as int? ?? 0,
-      decidedAt: json['decided_at'] != null ? DateTime.parse(json['decided_at'] as String) : null,
-      completedAt: json['completed_at'] != null ? DateTime.parse(json['completed_at'] as String) : null,
-      createdAt: DateTime.parse(json['created_at'] as String),
-      updatedAt: DateTime.parse(json['updated_at'] as String),
+      decidedAt: json['decided_at'] != null ? DateTime.tryParse(json['decided_at'] as String) : null,
+      completedAt: json['completed_at'] != null ? DateTime.tryParse(json['completed_at'] as String) : null,
+      createdAt: DateTime.tryParse(json['created_at'] as String? ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
+      updatedAt: DateTime.tryParse(json['updated_at'] as String? ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
     );
   }
 

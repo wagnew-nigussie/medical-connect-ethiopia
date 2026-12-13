@@ -37,22 +37,24 @@ class Doctor {
 
   factory Doctor.fromJson(Map<String, dynamic> json) {
     return Doctor(
-      id: json['id'] as String,
-      userId: json['user_id'] as String,
-      firstName: json['first_name'] as String,
-      lastName: json['last_name'] as String,
-      fullName: json['full_name'] ?? '${json['first_name']} ${json['last_name']}',
+      id: json['id'] as String? ?? '',
+      userId: json['user_id'] as String? ?? '',
+      firstName: json['first_name'] as String? ?? '',
+      lastName: json['last_name'] as String? ?? '',
+      fullName: json['full_name'] ?? '${json['first_name'] ?? ''} ${json['last_name'] ?? ''}',
       specialtyId: json['specialty_id'] as String?,
       specialtyName: json['specialty_name'] ?? json['specialty']?['name'] as String?,
       licenseNumber: json['license_no'] ?? json['license_number'] as String?,
       bio: json['bio'] as String?,
-      verificationStatus: json['verification_status'] as String,
+      verificationStatus: json['verification_status'] as String? ?? '',
       facilityId: json['facility_id'] as String?,
       facilityName: json['facility_name'] as String?,
       averageRating: json['average_rating'] != null ? (json['average_rating'] as num).toDouble() : null,
       reviewCount: json['review_count'] as int?,
-      createdAt: DateTime.parse(json['created_at'] as String),
-      updatedAt: DateTime.parse(json['updated_at'] as String),
+      createdAt: DateTime.tryParse(json['created_at'] as String? ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
+      updatedAt: DateTime.tryParse(json['updated_at'] as String? ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
     );
   }
 

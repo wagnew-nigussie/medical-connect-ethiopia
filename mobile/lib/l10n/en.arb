@@ -14,5 +14,10 @@
   "bookAppointment": "Book appointment",
   "cancel": "Cancel",
   "confirm": "Confirm",
-  "retry": "Try again"
+  "retry": "Try again",
+  "doctorDashboard": "Doctor Dashboard",
+  "facilityAdmin": "Facility Admin",
+  "adminDashboard": "System Administration",
+  "myComplaints": "My Complaints",
+  "language": "Language"
 }

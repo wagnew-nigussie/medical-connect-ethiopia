@@ -152,7 +152,11 @@ async function replaceHours(trx, facilityId, hours) {
       }))
     );
   }
-  return listHours(facilityId);
+  // Read back through trx: listHours() uses the outer db pool and would
+  // run on another connection before this transaction commits.
+  return trx('facility_hours')
+    .where({ facility_id: facilityId })
+    .orderBy('weekday', 'asc');
 }
 
 async function listClosures(facilityId) {
