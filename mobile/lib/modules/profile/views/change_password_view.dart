@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import 'package:get/get.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/primary_button.dart';
@@ -9,6 +10,7 @@ class ChangePasswordView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final profileController = Get.find<ProfileController>();
     
     final currentPasswordController = TextEditingController();
@@ -20,7 +22,7 @@ class ChangePasswordView extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
       appBar: AppBar(
-        title: const Text('Change Password'),
+        title: Text(l10n.changePassword),
       ),
       body: Obx(() {
         return SingleChildScrollView(

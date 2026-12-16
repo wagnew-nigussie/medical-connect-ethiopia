@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../../../core/widgets/app_text_field.dart';
-import '../../../../app/routes.dart';
 import '../controllers/directory_controller.dart';
 
 class DirectoryView extends StatelessWidget {
@@ -154,7 +154,9 @@ class DirectoryView extends StatelessWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (context) => DraggableScrollableSheet(
+      builder: (context) {
+    final l10n = AppLocalizations.of(context)!;
+    return DraggableScrollableSheet(
         initialChildSize: 0.6,
         maxChildSize: 0.9,
         minChildSize: 0.4,
@@ -176,34 +178,34 @@ class DirectoryView extends StatelessWidget {
                       controller.clearSearch();
                       Get.back();
                     },
-                    child: const Text('Clear All'),
+                    child: Text(l10n.clearAll),
                   ),
                 ],
               ),
               const SizedBox(height: 24),
-              const Text('Facility Type', style: TextStyle(fontWeight: FontWeight.w600)),
+              Text(l10n.facilityType, style: TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(height: 12),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  _TypeChip(type: '', label: 'All'),
-                  _TypeChip(type: 'hospital', label: 'Hospital'),
-                  _TypeChip(type: 'clinic', label: 'Clinic'),
-                  _TypeChip(type: 'health_center', label: 'Health Center'),
+                  _TypeChip(type: '', label: l10n.all),
+                  _TypeChip(type: 'hospital', label: l10n.facilityHospital),
+                  _TypeChip(type: 'clinic', label: l10n.facilityClinic),
+                  _TypeChip(type: 'health_center', label: l10n.facilityHealthCenter),
                 ],
               ),
               const SizedBox(height: 24),
-              const Text('Region', style: TextStyle(fontWeight: FontWeight.w600)),
+              Text(l10n.region, style: TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(height: 12),
               Obx(() => DropdownButtonFormField<String>(
                 value: controller.selectedRegionId.value.isEmpty ? null : controller.selectedRegionId.value,
-                decoration: const InputDecoration(
-                  hintText: 'Select Region',
+                decoration: InputDecoration(
+                  hintText: l10n.selectRegion,
                   border: OutlineInputBorder(),
                 ),
                 items: [
-                  const DropdownMenuItem(value: '', child: Text('All Regions')),
+                  DropdownMenuItem(value: '', child: Text(l10n.allRegions)),
                   ...controller.regions.map((r) => DropdownMenuItem(
                     value: r['id'],
                     child: Text(r['name']),
@@ -216,16 +218,16 @@ class DirectoryView extends StatelessWidget {
                 },
               )),
               const SizedBox(height: 16),
-              const Text('City', style: TextStyle(fontWeight: FontWeight.w600)),
+              Text(l10n.city, style: TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(height: 12),
               Obx(() => DropdownButtonFormField<String>(
                 value: controller.selectedCityId.value.isEmpty ? null : controller.selectedCityId.value,
-                decoration: const InputDecoration(
-                  hintText: 'Select City',
+                decoration: InputDecoration(
+                  hintText: l10n.selectCity,
                   border: OutlineInputBorder(),
                 ),
                 items: [
-                  const DropdownMenuItem(value: '', child: Text('All Cities')),
+                  DropdownMenuItem(value: '', child: Text(l10n.allCities)),
                   ...controller.cities.map((c) => DropdownMenuItem(
                     value: c['id'],
                     child: Text(c['name']),
@@ -237,16 +239,16 @@ class DirectoryView extends StatelessWidget {
                 },
               )),
               const SizedBox(height: 16),
-              const Text('Specialty', style: TextStyle(fontWeight: FontWeight.w600)),
+              Text(l10n.specialtyFilter, style: TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(height: 12),
               Obx(() => DropdownButtonFormField<String>(
                 value: controller.selectedSpecialtyId.value.isEmpty ? null : controller.selectedSpecialtyId.value,
-                decoration: const InputDecoration(
-                  hintText: 'Select Specialty',
+                decoration: InputDecoration(
+                  hintText: l10n.selectSpecialty,
                   border: OutlineInputBorder(),
                 ),
                 items: [
-                  const DropdownMenuItem(value: '', child: Text('All Specialties')),
+                  DropdownMenuItem(value: '', child: Text(l10n.allSpecialties)),
                   ...controller.specialties.map((s) => DropdownMenuItem(
                     value: s['id'],
                     child: Text(s['name']),
@@ -260,9 +262,10 @@ class DirectoryView extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
+      );
+    }
+  );
+}
 }
 
 class _FilterChip extends StatelessWidget {

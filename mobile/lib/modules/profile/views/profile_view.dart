@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../../app/routes.dart';
 import '../controllers/profile_controller.dart';
 import '../../../../modules/auth/controllers/auth_controller.dart';
-import '../../../core/storage/secure_storage.dart';
 import '../../../core/localization/locale_controller.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
@@ -13,13 +11,14 @@ class ProfileView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final profileController = Get.find<ProfileController>();
     final authController = Get.find<AuthController>();
 
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
       appBar: AppBar(
-        title: const Text('Profile'),
+        title: Text(l10n.profile),
         actions: [
           IconButton(
             onPressed: () => Get.toNamed(Routes.editProfile),
@@ -71,13 +70,13 @@ class ProfileView extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      user.isPatient 
-                          ? 'Patient' 
-                          : user.isDoctor 
-                              ? 'Doctor' 
-                              : user.isFacilityAdmin 
-                                  ? 'Facility Admin' 
-                                  : 'System Admin',
+                      user.isPatient
+                          ? l10n.rolePatient
+                          : user.isDoctor
+                              ? l10n.roleDoctor
+                              : user.isFacilityAdmin
+                                  ? l10n.roleFacilityAdmin
+                                  : l10n.roleSysadmin,
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
@@ -107,13 +106,13 @@ class ProfileView extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       decoration: BoxDecoration(
-                        color: user.isActive 
+                        color: user.isActive
                             ? const Color(0xFF388E3C).withOpacity(0.1)
                             : const Color(0xFFD32F2F).withOpacity(0.1),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
-                        user.isActive ? 'Active' : 'Inactive',
+                        user.isActive ? l10n.active : l10n.inactive,
                         style: TextStyle(
                           color: user.isActive ? const Color(0xFF388E3C) : const Color(0xFFD32F2F),
                           fontWeight: FontWeight.w600,
@@ -127,32 +126,32 @@ class ProfileView extends StatelessWidget {
               const SizedBox(height: 24),
 
               // Account settings
-              _buildSectionTitle('Account Settings'),
+              _buildSectionTitle(l10n.accountSettings),
               const SizedBox(height: 12),
               _SettingsCard(
                 children: [
                   _SettingsItem(
                     icon: Icons.person_outline,
-                    title: 'Edit Profile',
-                    subtitle: 'Update your personal information',
+                    title: l10n.editProfile,
+                    subtitle: l10n.updatePersonalInfo,
                     onTap: () => Get.toNamed(Routes.editProfile),
                   ),
                   _SettingsItem(
                     icon: Icons.lock_outline,
-                    title: 'Change Password',
-                    subtitle: 'Update your password',
+                    title: l10n.changePassword,
+                    subtitle: l10n.updatePassword,
                     onTap: () => Get.toNamed(Routes.changePassword),
                   ),
                   _SettingsItem(
                     icon: Icons.notifications_outlined,
-                    title: 'Notifications',
-                    subtitle: 'Manage notification preferences',
+                    title: l10n.notifications,
+                    subtitle: l10n.manageNotificationPreferences,
                     onTap: () => Get.toNamed(Routes.notifications),
                   ),
                   _SettingsItem(
                     icon: Icons.report_outlined,
-                    title: 'My Complaints',
-                    subtitle: 'View and file complaints',
+                    title: l10n.myComplaints,
+                    subtitle: l10n.viewAndFileComplaints,
                     onTap: () => Get.toNamed(Routes.myComplaints),
                   ),
                 ],
@@ -160,13 +159,13 @@ class ProfileView extends StatelessWidget {
               const SizedBox(height: 24),
 
               // App settings
-              _buildSectionTitle('App Settings'),
+              _buildSectionTitle(l10n.appSettings),
               const SizedBox(height: 12),
               _SettingsCard(
                 children: [
                   _SettingsItem(
                     icon: Icons.language,
-                    title: AppLocalizations.of(context)!.language,
+                    title: l10n.language,
                     subtitle: Get.find<LocaleController>().languageName,
                     trailing: Text(
                       Get.find<LocaleController>().languageName,
@@ -176,35 +175,35 @@ class ProfileView extends StatelessWidget {
                   ),
                   _SettingsItem(
                     icon: Icons.dark_mode_outlined,
-                    title: 'Theme',
-                    subtitle: 'System default',
-                    trailing: const Text('System', style: TextStyle(color: Color(0xFF757575))),
+                    title: l10n.theme,
+                    subtitle: l10n.systemDefault,
+                    trailing: Text(l10n.system, style: const TextStyle(color: Color(0xFF757575))),
                   ),
                 ],
               ),
               const SizedBox(height: 24),
 
               // Support
-              _buildSectionTitle('Support'),
+              _buildSectionTitle(l10n.support),
               const SizedBox(height: 12),
               _SettingsCard(
                 children: [
                   _SettingsItem(
                     icon: Icons.help_outline,
-                    title: 'Help & Support',
-                    subtitle: 'FAQs and contact support',
+                    title: l10n.helpSupport,
+                    subtitle: l10n.faqsAndSupport,
                     onTap: () {},
                   ),
                   _SettingsItem(
                     icon: Icons.info_outline,
-                    title: 'About',
-                    subtitle: 'Version 1.0.0',
+                    title: l10n.about,
+                    subtitle: '${l10n.version} 1.0.0',
                     onTap: () {},
                   ),
                   _SettingsItem(
                     icon: Icons.privacy_tip_outlined,
-                    title: 'Privacy Policy',
-                    subtitle: 'Read our privacy policy',
+                    title: l10n.privacyPolicy,
+                    subtitle: l10n.readPrivacyPolicy,
                     onTap: () {},
                   ),
                 ],
@@ -217,7 +216,7 @@ class ProfileView extends StatelessWidget {
                 child: OutlinedButton.icon(
                   onPressed: () => _showLogoutDialog(context, authController),
                   icon: const Icon(Icons.logout),
-                  label: const Text('Logout'),
+                  label: Text(l10n.logout),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.red,
                     side: const BorderSide(color: Colors.red),
@@ -238,15 +237,16 @@ class ProfileView extends StatelessWidget {
 
   void _showLanguagePicker(BuildContext context) {
     final localeController = Get.find<LocaleController>();
+    final l10n = AppLocalizations.of(context)!;
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context)!.language),
+        title: Text(l10n.language),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              title: const Text('English'),
+              title: Text(l10n.english),
               trailing: localeController.locale.value.languageCode == 'en'
                   ? const Icon(Icons.check)
                   : null,
@@ -256,7 +256,7 @@ class ProfileView extends StatelessWidget {
               },
             ),
             ListTile(
-              title: const Text('አማርኛ'),
+              title: Text(l10n.amharic),
               trailing: localeController.locale.value.languageCode == 'am'
                   ? const Icon(Icons.check)
                   : null,
@@ -286,15 +286,16 @@ class ProfileView extends StatelessWidget {
   }
 
   void _showLogoutDialog(BuildContext context, AuthController authController) {
+    final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Logout'),
-        content: const Text('Are you sure you want to logout?'),
+        title: Text(l10n.logout),
+        content: Text(l10n.logoutConfirm),
         actions: [
           TextButton(
             onPressed: () => Get.back(),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -302,7 +303,7 @@ class ProfileView extends StatelessWidget {
               await authController.logout();
             },
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Logout'),
+            child: Text(l10n.logout),
           ),
         ],
       ),

@@ -44,7 +44,7 @@ class FacilityAdminView extends StatelessWidget {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Edit facility'),
+        title: Text(_l10n(context).editFacility),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -57,7 +57,7 @@ class FacilityAdminView extends StatelessWidget {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
+          TextButton(onPressed: () => Get.back(), child: Text(_l10n(context).cancel)),
           ElevatedButton(
             onPressed: () async {
               Get.back();
@@ -71,7 +71,7 @@ class FacilityAdminView extends StatelessWidget {
                   ok ? 'Facility updated' : c.errorMessage.value,
                   snackPosition: SnackPosition.BOTTOM);
             },
-            child: const Text('Save'),
+            child: Text(_l10n(context).save),
           ),
         ],
       ),
@@ -84,13 +84,13 @@ class FacilityAdminView extends StatelessWidget {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Add department'),
+        title: Text(_l10n(context).addDepartment),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [_field(name, 'Name'), _field(description, 'Description')],
         ),
         actions: [
-          TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
+          TextButton(onPressed: () => Get.back(), child: Text(_l10n(context).cancel)),
           ElevatedButton(
             onPressed: () async {
               if (name.text.trim().isEmpty) return;
@@ -100,7 +100,7 @@ class FacilityAdminView extends StatelessWidget {
                   ok ? 'Department added' : c.errorMessage.value,
                   snackPosition: SnackPosition.BOTTOM);
             },
-            child: const Text('Add'),
+            child: Text(_l10n(context).add),
           ),
         ],
       ),
@@ -120,7 +120,7 @@ class FacilityAdminView extends StatelessWidget {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setState) => AlertDialog(
-          title: const Text('Add doctor'),
+          title: Text(_l10n(context).addDoctor),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -147,7 +147,7 @@ class FacilityAdminView extends StatelessWidget {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
+            TextButton(onPressed: () => Get.back(), child: Text(_l10n(context).cancel)),
             ElevatedButton(
               onPressed: () async {
                 if (first.text.trim().isEmpty || last.text.trim().isEmpty) return;
@@ -165,7 +165,7 @@ class FacilityAdminView extends StatelessWidget {
                     ok ? 'Doctor added' : c.errorMessage.value,
                     snackPosition: SnackPosition.BOTTOM);
               },
-              child: const Text('Add'),
+              child: Text(_l10n(context).add),
             ),
           ],
         ),
@@ -198,7 +198,7 @@ class FacilityAdminView extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               SwitchListTile(
-                title: const Text('Closed'),
+                title: Text(_l10n(context).closed),
                 value: isClosed,
                 onChanged: (v) => setState(() => isClosed = v),
               ),
@@ -221,7 +221,7 @@ class FacilityAdminView extends StatelessWidget {
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
+            TextButton(onPressed: () => Get.back(), child: Text(_l10n(context).cancel)),
             ElevatedButton(
               onPressed: () async {
                 Get.back();
@@ -235,7 +235,7 @@ class FacilityAdminView extends StatelessWidget {
                     ok ? 'Hours updated' : c.errorMessage.value,
                     snackPosition: SnackPosition.BOTTOM);
               },
-              child: const Text('Save'),
+              child: Text(_l10n(context).save),
             ),
           ],
         ),
@@ -268,7 +268,7 @@ class FacilityAdminView extends StatelessWidget {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setState) => AlertDialog(
-          title: const Text('Add closure'),
+          title: Text(_l10n(context).addClosure),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -292,7 +292,7 @@ class FacilityAdminView extends StatelessWidget {
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
+            TextButton(onPressed: () => Get.back(), child: Text(_l10n(context).cancel)),
             ElevatedButton(
               onPressed: () async {
                 if (start == null || end == null || !end!.isAfter(start!)) {
@@ -310,7 +310,7 @@ class FacilityAdminView extends StatelessWidget {
                     ok ? 'Closure added' : c.errorMessage.value,
                     snackPosition: SnackPosition.BOTTOM);
               },
-              child: const Text('Add'),
+              child: Text(_l10n(context).add),
             ),
           ],
         ),
@@ -318,7 +318,7 @@ class FacilityAdminView extends StatelessWidget {
     );
   }
 
-  Widget _sectionTitle(String title, {VoidCallback? onAdd}) {
+  Widget _sectionTitle(BuildContext context, String title, {VoidCallback? onAdd}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
@@ -329,7 +329,7 @@ class FacilityAdminView extends StatelessWidget {
             ElevatedButton.icon(
               onPressed: onAdd,
               icon: const Icon(Icons.add, size: 18),
-              label: const Text('Add'),
+              label: Text(_l10n(context).add),
             ),
         ],
       ),
@@ -398,9 +398,9 @@ class FacilityAdminView extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 24),
-              _sectionTitle('Appointments'),
+              _sectionTitle(context, 'Appointments'),
               if (controller.appointments.isEmpty)
-                const Text('No appointments yet.'),
+                Text(_l10n(context).noAppointments),
               ...controller.appointments.map(
                 (a) => AppointmentActionCard(
                   appointment: a,
@@ -411,11 +411,10 @@ class FacilityAdminView extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              _sectionTitle(
-                'Doctors',
+              _sectionTitle(context, 'Doctors',
                 onAdd: () => _addDoctor(context, controller),
               ),
-              if (controller.doctors.isEmpty) const Text('No doctors linked yet.'),
+              if (controller.doctors.isEmpty) Text(_l10n(context).noDoctors),
               ...controller.doctors.map((d) {
                 final name = '${d['first_name'] ?? ''} ${d['last_name'] ?? ''}'.trim();
                 return Card(
@@ -430,12 +429,11 @@ class FacilityAdminView extends StatelessWidget {
                 );
               }),
               const SizedBox(height: 12),
-              _sectionTitle(
-                'Departments',
+              _sectionTitle(context, 'Departments',
                 onAdd: () => _addDepartment(context, controller),
               ),
               if (controller.departments.isEmpty)
-                const Text('No departments yet.'),
+                Text(_l10n(context).noDepartments),
               ...controller.departments.map((dept) {
                 return Card(
                   margin: const EdgeInsets.only(bottom: 8),
@@ -455,7 +453,7 @@ class FacilityAdminView extends StatelessWidget {
                 );
               }),
               const SizedBox(height: 12),
-              _sectionTitle('Operating hours'),
+              _sectionTitle(context, 'Operating hours'),
               ...List.generate(7, (weekday) {
                 final matches = controller.hours
                     .where((h) => (h['weekday'] as num).toInt() == weekday)
@@ -483,11 +481,10 @@ class FacilityAdminView extends StatelessWidget {
                 );
               }),
               const SizedBox(height: 12),
-              _sectionTitle(
-                'Closures',
+              _sectionTitle(context, 'Closures',
                 onAdd: () => _addClosure(context, controller),
               ),
-              if (controller.closures.isEmpty) const Text('No upcoming closures.'),
+              if (controller.closures.isEmpty) Text(_l10n(context).noClosures),
               ...controller.closures.map((cl) {
                 return Card(
                   margin: const EdgeInsets.only(bottom: 8),
@@ -534,3 +531,6 @@ class _StatCard extends StatelessWidget {
     );
   }
 }
+
+/// Helper to resolve localized strings from a BuildContext.
+AppLocalizations _l10n(BuildContext context) => AppLocalizations.of(context)!;

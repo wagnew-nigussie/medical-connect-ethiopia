@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../core/theme/app_theme.dart';
 import '../../../../app/routes.dart';
 import '../controllers/directory_controller.dart';
 

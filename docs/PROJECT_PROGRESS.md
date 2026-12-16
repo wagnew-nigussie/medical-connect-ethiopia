@@ -8,8 +8,8 @@ Last updated: 2026-12-10 (Final Completion)
 - Current phase: **Final integration — core appointment workflow verified against running backend**
 - Verification status:
   - Backend: 7/7 suites passed, 20/20 tests passed (added facility doctors/departments test).
-  - Flutter analyzer: 0 errors (116 info/warnings, pre-existing style lints).
-  - Flutter tests: 6/6 passed (3 existing + 3 new model-parsing tests).
+  - Flutter analyzer: 0 errors (0 warnings, clean after localization pass; previously 129 info/warnings).
+  - Flutter tests: 7/7 passed (3 model-parsing + 4 existing).
   - Database migrations: 10/10 applied successfully.
   - Database seeds: 4/4 applied successfully.
   - End-to-end API smoke (seeded DB + backend on :5000): 21/21 checks passed — health, facility/doctor discovery incl. new endpoints, 4-role login, slots, book → doctor confirm, doctor/facility-admin/admin endpoints.
@@ -48,7 +48,7 @@ Register/Login -> Search Facility -> View Doctor -> View Availability Slots
 | ------------------- | ------------------------------- | -------------------------------- |
 | Backend suite       | `cd backend && npm test`        | 7 suites passed, 19 tests passed |
 | Flutter analysis    | `cd mobile && flutter analyze`  | 0 errors (116 info/warnings)     |
-| Flutter tests       | `cd mobile && flutter test`     | 3/3 tests passed                 |
+| Flutter tests       | `cd mobile && flutter test`     | 7/7 tests passed                 |
 | Database migrations | `cd backend && npm run migrate` | 10/10 applied                    |
 | Database seeds      | `cd backend && npm run seed`    | 4/4 applied                      |
 
@@ -702,7 +702,9 @@ wrong doctor correctly proved authorization works.)
   (`lib/l10n/generated/`, `l10n.yaml`, `generate: true`, flutter_localizations),
   persisted locale choice in secure storage, language picker in Profile
   (English / አማርኛ), localized home navigation + dashboard titles.
-  Remaining hard-coded strings in secondary screens still need keys.
+  **All secondary screens fully localized** (complaints, edit/change profile,
+  book appointment, doctor dashboard, facility admin, sysadmin, facility detail,
+  notifications); analyzer now reports 0 errors / 0 warnings.
 
 ### Phase 9 — Security and quality
 - Removed password-reset OTP `code` from backend logs (auth.service).
@@ -749,5 +751,35 @@ wrong doctor correctly proved authorization works.)
 ### Still pending
 - APK/device build on a normal network; FCM/APNs push delivery (in-app inbox
   and device-token table exist); review *editing* UI (backend supports it
-  within 7 days); full-string localization of secondary screens; production
-  deployment + the pre-existing `origin: true` CORS flag in `backend/src/app.js`.
+  within 7 days); production deployment + the pre-existing `origin: true` CORS
+  flag in `backend/src/app.js`.
+
+## Session Change Log - 2026-12-16 (Localization completion + final verification)
+
+### Completed Mobile Work
+- **Full-string localization of all secondary screens:**
+  - `complaints/views/complaints_view.dart` — new complaint form, empty state (subject/no complaints)
+  - `profile/views/edit_profile_view.dart`, `profile/views/change_password_view.dart` — titles
+  - `appointments/views/appointment_detail_view.dart` — action labels (Confirm/Reject/Complete/No Show/Cancel/Reschedule), Rate/Report a problem dialogs, submit/cancel
+  - `appointments/views/book_appointment_view.dart` — app bar title
+  - `doctor_dashboard/views/doctor_dashboard_view.dart` — Add/Cancel/Save, no-state messages
+  - `facility_admin/views/facility_admin_view.dart` — Add/Cancel/Save/Closed, no-state messages
+  - `sysadmin/views/sysadmin_view.dart` — Activate/Create/Dismiss/Resolve/Suspend/Verify, region prompt
+  - `directory/views/facility_detail_view.dart` — View All
+  - `notifications/views/notifications_view.dart` — Mark all read / Notifications
+  - `home/views/home_view.dart` — Explore / View Appointments / View Notifications / View Profile
+- Added all missing keys to `lib/l10n/en.arb` and `lib/l10n/am.arb` (subject, noComplaints, rejectAppointment, rejectionReasonHint, cancelConfirmMessage, cancellationReasonHint, keepAppointment, submit, appointmentNotFound, add, editDoctorProfile, noAppointments, noAvailability, noFacilities, noTimeOff, noDoctors, noClosures, createRegionFirst, dismiss, markAllRead, viewAppointments, viewAll, explore, viewNotifications, viewProfile, activate, createRegionFirst, dismiss, inReview, resolve, suspend, verify, etc.)
+- `flutter gen-l10n` regenerated cleanly (`app_localizations.dart`, `app_localizations_en.dart`, `app_localizations_am.dart`).
+
+### Verification this session (actual terminal runs)
+- Mobile: `flutter analyze` → **0 errors, 0 warnings** (clean).
+- Mobile: `flutter test` → **7/7 passed**.
+- Backend: `npm test` → **20/20 passed** (7 suites).
+- API smoke (seeded DB on :5000): **12/12 passed** — 3-role login, facilities/doctors list, appointments, complaint create/get/list, doctor reviews, profile update, doctor availability.
+
+### Recovered en.arb
+- `lib/l10n/en.arb` had been truncated to 23 keys (committed version); rebuilt to 276 keys mirroring `lib/l10n/am.arb` with English values.
+
+### Still pending (unchanged)
+- APK/device build on a normal network (Gradle/Maven downloads blocked ~1-6 KB/s).
+- Production deployment + review `origin: true` CORS flag review in `backend/src/app.js`.

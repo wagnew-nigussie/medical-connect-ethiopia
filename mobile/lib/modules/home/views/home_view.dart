@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../../app/routes.dart';
 import '../controllers/home_controller.dart';
@@ -10,7 +9,6 @@ class HomeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final homeController = Get.find<HomeController>();
     final RxInt currentIndex = 0.obs;
 
     final pages = [
@@ -586,7 +584,7 @@ class DirectoryTab extends StatelessWidget {
             const SizedBox(height: 24),
             ElevatedButton(
               onPressed: () => Get.toNamed(Routes.directory),
-              child: const Text('Explore'),
+              child: Text(AppLocalizations.of(context)!.explore),
             ),
           ],
         ),
@@ -619,7 +617,7 @@ class AppointmentsTab extends StatelessWidget {
             const SizedBox(height: 24),
             ElevatedButton(
               onPressed: () => Get.toNamed(Routes.appointments),
-              child: const Text('View Appointments'),
+              child: Text(AppLocalizations.of(context)!.viewAppointments),
             ),
           ],
         ),
@@ -652,7 +650,7 @@ class NotificationsTab extends StatelessWidget {
             const SizedBox(height: 24),
             ElevatedButton(
               onPressed: () => Get.toNamed(Routes.notifications),
-              child: const Text('View Notifications'),
+              child: Text(AppLocalizations.of(context)!.notifications),
             ),
           ],
         ),
@@ -685,7 +683,7 @@ class ProfileTab extends StatelessWidget {
             const SizedBox(height: 24),
             ElevatedButton(
               onPressed: () => Get.toNamed(Routes.profile),
-              child: const Text('View Profile'),
+              child: Text(AppLocalizations.of(context)!.profile),
             ),
           ],
         ),

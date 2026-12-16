@@ -8,19 +8,20 @@ class ComplaintsView extends StatelessWidget {
   const ComplaintsView({super.key});
 
   Future<void> _fileComplaint(BuildContext context, ComplaintsController c) async {
+    final l10n = AppLocalizations.of(context)!;
     final subject = TextEditingController();
     final description = TextEditingController();
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('New complaint'),
+        title: Text(l10n.newComplaint),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: subject,
-              decoration: const InputDecoration(
-                labelText: 'Subject',
+              decoration: InputDecoration(
+                labelText: l10n.subject,
                 border: OutlineInputBorder(),
               ),
             ),
@@ -36,7 +37,7 @@ class ComplaintsView extends StatelessWidget {
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
+          TextButton(onPressed: () => Get.back(), child: Text(l10n.cancel)),
           ElevatedButton(
             onPressed: () async {
               if (subject.text.trim().isEmpty || description.text.trim().isEmpty) {
@@ -55,7 +56,7 @@ class ComplaintsView extends StatelessWidget {
                 snackPosition: SnackPosition.BOTTOM,
               );
             },
-            child: const Text('Submit'),
+            child: Text(l10n.submit),
           ),
         ],
       ),
@@ -64,6 +65,7 @@ class ComplaintsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final controller = Get.find<ComplaintsController>();
 
     return Scaffold(
@@ -71,7 +73,7 @@ class ComplaintsView extends StatelessWidget {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _fileComplaint(context, controller),
         icon: const Icon(Icons.add),
-        label: const Text('New complaint'),
+        label: Text(l10n.newComplaint),
       ),
       body: Obx(() {
         if (controller.isLoading.value && controller.complaints.isEmpty) {
@@ -82,9 +84,9 @@ class ComplaintsView extends StatelessWidget {
             onRefresh: controller.loadComplaints,
             child: ListView(
               padding: const EdgeInsets.all(16),
-              children: const [
+              children: [
                 SizedBox(height: 80),
-                Center(child: Text('No complaints filed yet.')),
+                Center(child: Text(l10n.noComplaints)),
               ],
             ),
           );

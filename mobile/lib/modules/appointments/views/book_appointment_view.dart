@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import 'package:get/get.dart';
 
 import '../../../core/widgets/app_text_field.dart';
@@ -58,7 +59,7 @@ class _BookAppointmentViewState extends State<BookAppointmentView> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
-      appBar: AppBar(title: const Text('Book Appointment')),
+      appBar: AppBar(title: Text(AppLocalizations.of(context)!.bookAppointment)),
       body: Obx(() {
         if (appointmentsController.isLoading.value &&
             appointmentsController.availableSlots.isEmpty) {

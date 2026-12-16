@@ -1,17 +1,13 @@
 import 'package:get/get.dart';
 
 import '../../../../data/repositories/appointments_repository.dart';
-import '../../../../data/repositories/directory_repository.dart';
 import '../../../data/models/appointment.dart';
 import '../../../data/models/slot.dart';
 
 class AppointmentsController extends GetxController {
   final AppointmentsRepository _appointmentsRepository;
-  final DirectoryRepository _directoryRepository;
-
   AppointmentsController(
     this._appointmentsRepository,
-    this._directoryRepository,
   );
 
   final RxBool isLoading = false.obs;

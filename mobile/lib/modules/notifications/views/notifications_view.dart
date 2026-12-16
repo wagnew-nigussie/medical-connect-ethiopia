@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import 'package:get/get.dart';
-import '../../../core/theme/app_theme.dart';
 import '../controllers/notifications_controller.dart';
 
 class NotificationsView extends StatelessWidget {
@@ -13,13 +13,13 @@ class NotificationsView extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
       appBar: AppBar(
-        title: const Text('Notifications'),
+        title: Text(AppLocalizations.of(context)!.notifications),
         actions: [
           Obx(() => notificationsController.unreadCount.value > 0
               ? TextButton.icon(
                   onPressed: () => notificationsController.markAllAsRead(),
                   icon: const Icon(Icons.done_all, size: 18),
-                  label: const Text('Mark all read'),
+                  label: Text(AppLocalizations.of(context)!.markAllRead),
                   style: TextButton.styleFrom(
                     foregroundColor: const Color(0xFF006D77),
                   ),

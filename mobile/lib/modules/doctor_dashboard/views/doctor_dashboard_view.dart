@@ -45,7 +45,7 @@ class DoctorDashboardView extends StatelessWidget {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Edit doctor profile'),
+        title: Text(_l10n(context).editDoctorProfile),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -60,7 +60,7 @@ class DoctorDashboardView extends StatelessWidget {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
+          TextButton(onPressed: () => Get.back(), child: Text(_l10n(context).cancel)),
           ElevatedButton(
             onPressed: () async {
               Get.back();
@@ -78,7 +78,7 @@ class DoctorDashboardView extends StatelessWidget {
                 snackPosition: SnackPosition.BOTTOM,
               );
             },
-            child: const Text('Save'),
+            child: Text(_l10n(context).save),
           ),
         ],
       ),
@@ -104,7 +104,7 @@ class DoctorDashboardView extends StatelessWidget {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setState) => AlertDialog(
-          title: const Text('Add availability'),
+          title: Text(_l10n(context).addAvailability),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -147,7 +147,7 @@ class DoctorDashboardView extends StatelessWidget {
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
+            TextButton(onPressed: () => Get.back(), child: Text(_l10n(context).cancel)),
             ElevatedButton(
               onPressed: () async {
                 Get.back();
@@ -163,7 +163,7 @@ class DoctorDashboardView extends StatelessWidget {
                   snackPosition: SnackPosition.BOTTOM,
                 );
               },
-              child: const Text('Add'),
+              child: Text(_l10n(context).add),
             ),
           ],
         ),
@@ -180,7 +180,7 @@ class DoctorDashboardView extends StatelessWidget {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setState) => AlertDialog(
-          title: const Text('Add time off'),
+          title: Text(_l10n(context).addTimeOff),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -204,7 +204,7 @@ class DoctorDashboardView extends StatelessWidget {
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
+            TextButton(onPressed: () => Get.back(), child: Text(_l10n(context).cancel)),
             ElevatedButton(
               onPressed: () async {
                 if (start == null || end == null || !end!.isAfter(start!)) {
@@ -224,7 +224,7 @@ class DoctorDashboardView extends StatelessWidget {
                   snackPosition: SnackPosition.BOTTOM,
                 );
               },
-              child: const Text('Add'),
+              child: Text(_l10n(context).add),
             ),
           ],
         ),
@@ -243,7 +243,7 @@ class DoctorDashboardView extends StatelessWidget {
     );
   }
 
-  Widget _sectionTitle(String title, {VoidCallback? onAdd}) {
+  Widget _sectionTitle(BuildContext context, String title, {VoidCallback? onAdd}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
@@ -254,7 +254,7 @@ class DoctorDashboardView extends StatelessWidget {
             ElevatedButton.icon(
               onPressed: onAdd,
               icon: const Icon(Icons.add, size: 18),
-              label: const Text('Add'),
+              label: Text(_l10n(context).add),
             ),
         ],
       ),
@@ -322,9 +322,9 @@ class DoctorDashboardView extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 24),
-              _sectionTitle('My facilities'),
+              _sectionTitle(context, 'My facilities'),
               if (controller.facilities.isEmpty)
-                const Text('No facility assignments yet.'),
+                Text(_l10n(context).noFacilities),
               ...controller.facilities.map(
                 (f) => Card(
                   margin: const EdgeInsets.only(bottom: 8),
@@ -336,9 +336,9 @@ class DoctorDashboardView extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              _sectionTitle('Appointments'),
+              _sectionTitle(context, 'Appointments'),
               if (controller.appointments.isEmpty)
-                const Text('No appointments yet.'),
+                Text(_l10n(context).noAppointments),
               ...controller.appointments.map(
                 (a) => AppointmentActionCard(
                   appointment: a,
@@ -349,12 +349,11 @@ class DoctorDashboardView extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              _sectionTitle(
-                'Weekly availability',
+              _sectionTitle(context, 'Weekly availability',
                 onAdd: () => _addAvailability(context, controller),
               ),
               if (controller.availability.isEmpty)
-                const Text('No availability blocks set.'),
+                Text(_l10n(context).noAvailability),
               ...controller.availability.map((slot) {
                 final weekday = (slot['weekday'] as num?)?.toInt() ?? 0;
                 return Card(
@@ -374,11 +373,10 @@ class DoctorDashboardView extends StatelessWidget {
                 );
               }),
               const SizedBox(height: 12),
-              _sectionTitle(
-                'Time off',
+              _sectionTitle(context, 'Time off',
                 onAdd: () => _addTimeOff(context, controller),
               ),
-              if (controller.timeOff.isEmpty) const Text('No time off planned.'),
+              if (controller.timeOff.isEmpty) Text(_l10n(context).noTimeOff),
               ...controller.timeOff.map((t) {
                 return Card(
                   margin: const EdgeInsets.only(bottom: 8),
@@ -425,3 +423,6 @@ class _StatCard extends StatelessWidget {
     );
   }
 }
+
+/// Helper to resolve localized strings from a BuildContext.
+AppLocalizations _l10n(BuildContext context) => AppLocalizations.of(context)!;

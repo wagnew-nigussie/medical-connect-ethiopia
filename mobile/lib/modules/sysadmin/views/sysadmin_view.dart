@@ -117,7 +117,7 @@ class SysadminView extends StatelessWidget {
                           snackPosition: SnackPosition.BOTTOM,
                         );
                       },
-                      child: const Text('Verify'),
+                      child: Text(_l10n(context).verify),
                     ),
                     OutlinedButton(
                       onPressed: () async {
@@ -128,7 +128,7 @@ class SysadminView extends StatelessWidget {
                           snackPosition: SnackPosition.BOTTOM,
                         );
                       },
-                      child: const Text('Reject'),
+                      child: Text(_l10n(context).reject),
                     ),
                   ],
                 ),
@@ -165,7 +165,7 @@ class SysadminView extends StatelessWidget {
                           ok ? 'User activated' : controller.errorMessage.value,
                           snackPosition: SnackPosition.BOTTOM);
                     },
-                    child: const Text('Activate'),
+                    child: Text(_l10n(context).activate),
                   )
                 : TextButton(
                     onPressed: () async {
@@ -174,7 +174,7 @@ class SysadminView extends StatelessWidget {
                           ok ? 'User suspended' : controller.errorMessage.value,
                           snackPosition: SnackPosition.BOTTOM);
                     },
-                    child: const Text('Suspend'),
+                    child: Text(_l10n(context).suspend),
                   ),
           ),
         );
@@ -213,16 +213,16 @@ class SysadminView extends StatelessWidget {
                     if (status == 'open')
                       ElevatedButton(
                         onPressed: () => controller.setComplaintStatus(id, 'in_review'),
-                        child: const Text('In review'),
+                        child: Text(_l10n(context).inReview),
                       ),
                     if (status == 'open' || status == 'in_review') ...[
                       ElevatedButton(
                         onPressed: () => controller.setComplaintStatus(id, 'resolved'),
-                        child: const Text('Resolve'),
+                        child: Text(_l10n(context).resolve),
                       ),
                       OutlinedButton(
                         onPressed: () => controller.setComplaintStatus(id, 'dismissed'),
-                        child: const Text('Dismiss'),
+                        child: Text(_l10n(context).dismiss),
                       ),
                     ],
                   ],
@@ -289,7 +289,7 @@ class SysadminView extends StatelessWidget {
           if (type == 'city') ...[
             const SizedBox(height: 12),
             if (controller.regions.isEmpty)
-              const Text('Create a region first.')
+              Text(_l10n(context).createRegionFirst)
             else
               DropdownButtonFormField<String>(
                 initialValue: regionId,
@@ -319,10 +319,13 @@ class SysadminView extends StatelessWidget {
               );
               if (ok) nameController.clear();
             },
-            child: const Text('Create'),
+            child: Text(_l10n(context).create),
           ),
         ],
       ),
     );
   }
 }
+
+/// Helper to resolve localized strings from a BuildContext.
+AppLocalizations _l10n(BuildContext context) => AppLocalizations.of(context)!;

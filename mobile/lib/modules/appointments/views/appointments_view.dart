@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../../app/routes.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../controllers/appointments_controller.dart';
 
 class AppointmentsView extends StatelessWidget {
@@ -9,24 +8,25 @@ class AppointmentsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final appointmentsController = Get.find<AppointmentsController>();
 
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
       appBar: AppBar(
-        title: const Text('My Appointments'),
+        title: Text(l10n.myAppointments),
         actions: [
           PopupMenuButton<String>(
             onSelected: (value) {
               appointmentsController.setFilterStatus(value);
             },
             itemBuilder: (context) => [
-              const PopupMenuItem(value: '', child: Text('All')),
-              const PopupMenuItem(value: 'pending', child: Text('Pending')),
-              const PopupMenuItem(value: 'approved', child: Text('Approved')),
-              const PopupMenuItem(value: 'completed', child: Text('Completed')),
-              const PopupMenuItem(value: 'cancelled', child: Text('Cancelled')),
-              const PopupMenuItem(value: 'rejected', child: Text('Rejected')),
+              PopupMenuItem(value: '', child: Text(l10n.all)),
+              PopupMenuItem(value: 'pending', child: Text(l10n.pending)),
+              PopupMenuItem(value: 'approved', child: Text(l10n.approved)),
+              PopupMenuItem(value: 'completed', child: Text(l10n.completed)),
+              PopupMenuItem(value: 'cancelled', child: Text(l10n.cancelled)),
+              PopupMenuItem(value: 'rejected', child: Text(l10n.rejected)),
             ],
             child: const Padding(
               padding: EdgeInsets.only(right: 16),
@@ -47,19 +47,19 @@ class AppointmentsView extends StatelessWidget {
               physics: const AlwaysScrollableScrollPhysics(),
               child: SizedBox(
                 height: MediaQuery.of(context).size.height * 0.7,
-                child: const Center(
+                child: Center(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(Icons.calendar_today, size: 64, color: Color(0xFF9E9E9E)),
                       SizedBox(height: 16),
                       Text(
-                        'No appointments yet',
+                        l10n.noAppointmentsYet,
                         style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
                       ),
                       SizedBox(height: 8),
                       Text(
-                        'Book your first appointment with a healthcare provider',
+                        l10n.bookFirstAppointment,
                         style: TextStyle(color: Color(0xFF757575)),
                         textAlign: TextAlign.center,
                       ),
@@ -75,7 +75,7 @@ class AppointmentsView extends StatelessWidget {
           onRefresh: () => appointmentsController.loadAppointments(),
           child: ListView.builder(
             padding: const EdgeInsets.all(16),
-            itemCount: appointmentsController.appointments.length + 
+            itemCount: appointmentsController.appointments.length +
                 (appointmentsController.hasMore.value ? 1 : 0),
             itemBuilder: (context, index) {
               if (index == appointmentsController.appointments.length) {
@@ -106,6 +106,7 @@ class _AppointmentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
@@ -209,7 +210,8 @@ class _AppointmentCard extends StatelessWidget {
                   ),
                 ],
               ),
-              if (appointment.statusDisplay == 'Pending' || appointment.statusDisplay == 'Approved') ...[
+              if (appointment.statusDisplay == l10n.pending ||
+                  appointment.statusDisplay == l10n.approved) ...[
                 const SizedBox(height: 16),
                 const Divider(),
                 const SizedBox(height: 12),
@@ -223,7 +225,7 @@ class _AppointmentCard extends StatelessWidget {
                             foregroundColor: Colors.red,
                             side: const BorderSide(color: Colors.red),
                           ),
-                          child: const Text('Cancel'),
+                          child: Text(l10n.cancel),
                         ),
                       ),
                     if (appointment.canCancel && appointment.canReschedule)
@@ -234,7 +236,7 @@ class _AppointmentCard extends StatelessWidget {
                           onPressed: () {
                             // Navigate to reschedule
                           },
-                          child: const Text('Reschedule'),
+                          child: Text(l10n.reschedule),
                         ),
                       ),
                   ],
@@ -248,15 +250,16 @@ class _AppointmentCard extends StatelessWidget {
   }
 
   void _showCancelDialog(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final reasonController = TextEditingController();
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Cancel Appointment'),
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.cancelAppointment),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Are you sure you want to cancel this appointment?'),
+            Text(l10n.areYouSureCancel),
             const SizedBox(height: 16),
             TextField(
               controller: reasonController,
@@ -271,7 +274,7 @@ class _AppointmentCard extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Get.back(),
-            child: const Text('Keep Appointment'),
+            child: Text(l10n.keepAppointment),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -279,7 +282,7 @@ class _AppointmentCard extends StatelessWidget {
               await controller.cancelAppointment(appointment.id, reason: reasonController.text.trim().isNotEmpty ? reasonController.text : null);
             },
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Cancel Appointment'),
+            child: Text(l10n.cancelAppointment),
           ),
         ],
       ),

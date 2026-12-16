@@ -3,8 +3,8 @@ import 'package:get/get.dart';
 
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/primary_button.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../../../../app/middleware.dart';
-import '../../../../app/routes.dart';
 import '../controllers/auth_controller.dart';
 
 class RegisterView extends StatefulWidget {
@@ -37,6 +37,7 @@ class _RegisterViewState extends State<RegisterView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
       body: SafeArea(
@@ -48,8 +49,8 @@ class _RegisterViewState extends State<RegisterView> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: 20),
-                const Text(
-                  'Create Account',
+                Text(
+                  l10n.createAccount,
                   style: TextStyle(
                     fontSize: 32,
                     fontWeight: FontWeight.w700,
@@ -57,8 +58,8 @@ class _RegisterViewState extends State<RegisterView> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Register as a patient',
+                Text(
+                  l10n.registerAsPatient,
                   style: TextStyle(fontSize: 16, color: Color(0xFF757575)),
                 ),
                 const SizedBox(height: 32),
@@ -67,12 +68,12 @@ class _RegisterViewState extends State<RegisterView> {
                     Expanded(
                       child: AppTextField(
                         controller: firstNameController,
-                        label: 'First Name',
-                        hint: 'First name',
+                        label: l10n.firstName,
+                        hint: l10n.firstName,
                         prefixIcon: Icons.person_outline,
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Required';
+                            return l10n.required;
                           }
                           return null;
                         },
@@ -82,12 +83,12 @@ class _RegisterViewState extends State<RegisterView> {
                     Expanded(
                       child: AppTextField(
                         controller: lastNameController,
-                        label: 'Last Name',
-                        hint: 'Last name',
+                        label: l10n.lastName,
+                        hint: l10n.lastName,
                         prefixIcon: Icons.person_outline,
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Required';
+                            return l10n.required;
                           }
                           return null;
                         },
@@ -98,13 +99,13 @@ class _RegisterViewState extends State<RegisterView> {
                 const SizedBox(height: 16),
                 AppTextField(
                   controller: phoneController,
-                  label: 'Phone Number',
+                  label: l10n.phone,
                   hint: '+251 9XX XXX XXX',
                   prefixIcon: Icons.phone_outlined,
                   keyboardType: TextInputType.phone,
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Please enter your phone number';
+                      return l10n.phoneOrEmailRequired;
                     }
                     return null;
                   },
@@ -112,7 +113,7 @@ class _RegisterViewState extends State<RegisterView> {
                 const SizedBox(height: 16),
                 AppTextField(
                   controller: emailController,
-                  label: 'Email (Optional)',
+                  label: '${l10n.email} (Optional)',
                   hint: 'your@email.com',
                   prefixIcon: Icons.email_outlined,
                   keyboardType: TextInputType.emailAddress,
@@ -128,16 +129,16 @@ class _RegisterViewState extends State<RegisterView> {
                 const SizedBox(height: 16),
                 AppTextField(
                   controller: passwordController,
-                  label: 'Password',
-                  hint: 'At least 8 characters',
+                  label: l10n.password,
+                  hint: l10n.passwordTooShort,
                   prefixIcon: Icons.lock_outline,
                   isPassword: true,
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Please enter a password';
+                      return l10n.passwordRequired;
                     }
                     if (value.length < 8) {
-                      return 'Password must be at least 8 characters';
+                      return l10n.passwordTooShort;
                     }
                     return null;
                   },
@@ -145,16 +146,16 @@ class _RegisterViewState extends State<RegisterView> {
                 const SizedBox(height: 16),
                 AppTextField(
                   controller: confirmPasswordController,
-                  label: 'Confirm Password',
-                  hint: 'Confirm your password',
+                  label: l10n.confirmPassword,
+                  hint: l10n.confirmPasswordHint,
                   prefixIcon: Icons.lock_outline,
                   isPassword: true,
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Please confirm your password';
+                      return l10n.confirmPasswordRequired;
                     }
                     if (value != passwordController.text) {
-                      return 'Passwords do not match';
+                      return l10n.passwordsDoNotMatch;
                     }
                     return null;
                   },
@@ -162,7 +163,7 @@ class _RegisterViewState extends State<RegisterView> {
                 const SizedBox(height: 24),
                 Obx(
                   () => PrimaryButton(
-                    text: 'Create Account',
+                    text: l10n.createAccount,
                     isLoading: authController.isLoading.value,
                     onPressed: () async {
                       if (formKey.currentState!.validate()) {
@@ -183,7 +184,7 @@ class _RegisterViewState extends State<RegisterView> {
                           );
                         } else {
                           Get.snackbar(
-                            'Error',
+                            l10n.error,
                             authController.errorMessage.value,
                             snackPosition: SnackPosition.BOTTOM,
                             backgroundColor: Colors.red,
@@ -206,8 +207,8 @@ class _RegisterViewState extends State<RegisterView> {
                     ),
                     TextButton(
                       onPressed: () => Get.back(),
-                      child: const Text(
-                        'Sign In',
+                      child: Text(
+                        l10n.login,
                         style: TextStyle(
                           color: Color(0xFF006D77),
                           fontWeight: FontWeight.w600,

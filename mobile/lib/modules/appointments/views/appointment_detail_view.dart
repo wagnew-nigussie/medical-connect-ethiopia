@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import 'package:get/get.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../../app/routes.dart';
 import '../../../../data/repositories/complaints_repository.dart';
 import '../../../../data/repositories/reviews_repository.dart';
 import '../controllers/appointments_controller.dart';
@@ -13,6 +12,7 @@ class AppointmentDetailView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final appointmentsController = Get.find<AppointmentsController>();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -22,7 +22,7 @@ class AppointmentDetailView extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
       appBar: AppBar(
-        title: const Text('Appointment Details'),
+        title: Text(l10n.appointmentDetails),
       ),
       body: Obx(() {
         if (appointmentsController.isLoading.value && appointmentsController.selectedAppointment.value == null) {
@@ -176,7 +176,7 @@ class AppointmentDetailView extends StatelessWidget {
                           await appointmentsController.confirmAppointment(appointment.id);
                         },
                         icon: const Icon(Icons.check),
-                        label: const Text('Confirm'),
+                        label: Text(l10n.confirm),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF1976D2),
                         ),
@@ -185,7 +185,7 @@ class AppointmentDetailView extends StatelessWidget {
                       OutlinedButton.icon(
                         onPressed: () => _showRejectDialog(context, appointment.id),
                         icon: const Icon(Icons.close),
-                        label: const Text('Reject'),
+                        label: Text(l10n.reject),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: Colors.red,
                           side: const BorderSide(color: Colors.red),
@@ -197,7 +197,7 @@ class AppointmentDetailView extends StatelessWidget {
                           await appointmentsController.completeAppointment(appointment.id);
                         },
                         icon: const Icon(Icons.done_all),
-                        label: const Text('Complete'),
+                        label: Text(l10n.complete),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF388E3C),
                         ),
@@ -208,7 +208,7 @@ class AppointmentDetailView extends StatelessWidget {
                           await appointmentsController.markNoShow(appointment.id);
                         },
                         icon: const Icon(Icons.person_off),
-                        label: const Text('No Show'),
+                        label: Text(l10n.noShow),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: Colors.red,
                           side: const BorderSide(color: Colors.red),
@@ -218,7 +218,7 @@ class AppointmentDetailView extends StatelessWidget {
                       OutlinedButton.icon(
                         onPressed: () => _showCancelDialog(context, appointment.id),
                         icon: const Icon(Icons.cancel),
-                        label: const Text('Cancel'),
+                        label: Text(l10n.cancel),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: Colors.red,
                           side: const BorderSide(color: Colors.red),
@@ -230,7 +230,7 @@ class AppointmentDetailView extends StatelessWidget {
                           // Navigate to reschedule
                         },
                         icon: const Icon(Icons.schedule),
-                        label: const Text('Reschedule'),
+                        label: Text(l10n.reschedule),
                       ),
                   ],
                 ),
@@ -244,14 +244,14 @@ class AppointmentDetailView extends StatelessWidget {
                 ElevatedButton.icon(
                   onPressed: () => _showReviewDialog(context, appointment.id),
                   icon: const Icon(Icons.star_outline),
-                  label: const Text('Rate this appointment'),
+                  label: Text(l10n.rateThisAppointment),
                 ),
               ],
               const SizedBox(height: 12),
               OutlinedButton.icon(
                 onPressed: () => _showComplaintDialog(context, appointment.id),
                 icon: const Icon(Icons.report_outlined),
-                label: const Text('Report a problem'),
+                label: Text(l10n.reportAProblem),
               ),
             ],
           ),
@@ -261,13 +261,14 @@ class AppointmentDetailView extends StatelessWidget {
   }
 
   void _showReviewDialog(BuildContext context, String appointmentId) {
+    final l10n = AppLocalizations.of(context)!;
     var rating = 5;
     final comment = TextEditingController();
     showDialog<void>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setState) => AlertDialog(
-          title: const Text('Rate this appointment'),
+          title: Text(l10n.rateThisAppointment),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -312,7 +313,7 @@ class AppointmentDetailView extends StatelessWidget {
                   snackPosition: SnackPosition.BOTTOM,
                 );
               },
-              child: const Text('Submit'),
+              child: Text(l10n.submit),
             ),
           ],
         ),
@@ -321,12 +322,13 @@ class AppointmentDetailView extends StatelessWidget {
   }
 
   void _showComplaintDialog(BuildContext context, String appointmentId) {
+    final l10n = AppLocalizations.of(context)!;
     final subject = TextEditingController();
     final description = TextEditingController();
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Report a problem'),
+        title: Text(l10n.reportAProblem),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -372,7 +374,7 @@ class AppointmentDetailView extends StatelessWidget {
                 snackPosition: SnackPosition.BOTTOM,
               );
             },
-            child: const Text('Submit'),
+            child: Text(l10n.submit),
           ),
         ],
       ),
@@ -391,21 +393,22 @@ class AppointmentDetailView extends StatelessWidget {
   }
 
   void _showRejectDialog(BuildContext context, String appointmentId) {
+    final l10n = AppLocalizations.of(context)!;
     final reasonController = TextEditingController();
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Reject Appointment'),
+        title: Text(l10n.rejectAppointment),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Please provide a reason for rejecting this appointment (minimum 5 characters):'),
+            Text(l10n.rejectionReasonHint),
             const SizedBox(height: 16),
             TextField(
               controller: reasonController,
-              decoration: const InputDecoration(
-                labelText: 'Reason',
-                hintText: 'Enter rejection reason',
+              decoration: InputDecoration(
+                labelText: l10n.reason,
+                hintText: l10n.rejectionReasonHint,
               ),
               maxLines: 3,
             ),
@@ -414,7 +417,7 @@ class AppointmentDetailView extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Get.back(),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           ElevatedButton(
               onPressed: () async {
@@ -424,7 +427,7 @@ class AppointmentDetailView extends StatelessWidget {
                 }
               },
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Reject'),
+            child: Text(l10n.reject),
           ),
         ],
       ),
@@ -432,21 +435,22 @@ class AppointmentDetailView extends StatelessWidget {
   }
 
   void _showCancelDialog(BuildContext context, String appointmentId) {
+    final l10n = AppLocalizations.of(context)!;
     final reasonController = TextEditingController();
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Cancel Appointment'),
+        title: Text(l10n.cancelAppointment),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Are you sure you want to cancel this appointment?'),
+            Text(l10n.cancelConfirmMessage),
             const SizedBox(height: 16),
             TextField(
               controller: reasonController,
-              decoration: const InputDecoration(
-                labelText: 'Reason (optional)',
-                hintText: 'Enter cancellation reason',
+              decoration: InputDecoration(
+                labelText: l10n.reason,
+                hintText: l10n.cancellationReasonHint,
               ),
               maxLines: 3,
             ),
@@ -455,7 +459,7 @@ class AppointmentDetailView extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Get.back(),
-            child: const Text('Keep Appointment'),
+            child: Text(l10n.keepAppointment),
           ),
           ElevatedButton(
               onPressed: () async {
@@ -463,7 +467,7 @@ class AppointmentDetailView extends StatelessWidget {
                 await Get.find<AppointmentsController>().cancelAppointment(appointmentId, reason: reasonController.text.trim().isNotEmpty ? reasonController.text : null);
               },
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Cancel Appointment'),
+            child: Text(l10n.cancelAppointment),
           ),
         ],
       ),

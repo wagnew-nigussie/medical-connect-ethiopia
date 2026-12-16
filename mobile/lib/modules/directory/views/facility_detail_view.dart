@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import 'package:get/get.dart';
 
-import '../../../core/theme/app_theme.dart';
 import '../../../../app/routes.dart';
 import '../controllers/directory_controller.dart';
 
@@ -272,7 +272,7 @@ class FacilityDetailView extends StatelessWidget {
                           onPressed: () {
                             // Navigate to all doctors
                           },
-                          child: const Text('View All'),
+                          child: Text(AppLocalizations.of(context)!.viewAll),
                         ),
                       ],
                     ),

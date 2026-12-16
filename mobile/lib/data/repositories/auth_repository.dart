@@ -3,12 +3,6 @@ import '../../core/network/dio_client.dart';
 import '../../core/constants/endpoints.dart';
 import '../models/api_response.dart';
 import '../models/user.dart';
-import '../models/facility.dart';
-import '../models/doctor.dart';
-import '../models/appointment.dart';
-import '../models/slot.dart';
-import '../models/review.dart';
-import '../models/notification.dart';
 
 class AuthRepository {
   final DioClient _dioClient = DioClient();

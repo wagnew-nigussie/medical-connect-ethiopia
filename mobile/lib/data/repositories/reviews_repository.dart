@@ -3,7 +3,6 @@ import '../../core/network/dio_client.dart';
 import '../../core/constants/endpoints.dart';
 import '../models/api_response.dart';
 import '../models/review.dart';
-import '../models/notification.dart';
 
 class ReviewsRepository {
   final DioClient _dioClient = DioClient();

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/primary_button.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../../../../app/routes.dart';
 import '../controllers/auth_controller.dart';
 
@@ -10,10 +11,11 @@ class ResetPasswordView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final authController = Get.find<AuthController>();
     final arguments = Get.arguments as Map<String, dynamic>? ?? {};
     final identifier = arguments['identifier'] as String? ?? '';
-    
+
     final codeController = TextEditingController();
     final passwordController = TextEditingController();
     final confirmPasswordController = TextEditingController();
@@ -38,8 +40,8 @@ class ResetPasswordView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: 20),
-                const Text(
-                  'Reset Password',
+                Text(
+                  l10n.resetPassword,
                   style: TextStyle(
                     fontSize: 32,
                     fontWeight: FontWeight.w700,
@@ -48,8 +50,8 @@ class ResetPasswordView extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Enter the code sent to $identifier',
-                  style: const TextStyle(
+                  l10n.enterResetCodeSent(identifier),
+                  style: TextStyle(
                     fontSize: 16,
                     color: Color(0xFF757575),
                   ),
@@ -57,16 +59,16 @@ class ResetPasswordView extends StatelessWidget {
                 const SizedBox(height: 40),
                 AppTextField(
                   controller: codeController,
-                  label: 'Reset Code',
-                  hint: 'Enter 6-digit code',
+                  label: l10n.resetCode,
+                  hint: l10n.enter6DigitCode,
                   prefixIcon: Icons.vpn_key_outlined,
                   keyboardType: TextInputType.number,
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Please enter the reset code';
+                      return l10n.enterResetCode;
                     }
                     if (value.length != 6) {
-                      return 'Code must be 6 digits';
+                      return l10n.codeMustBe6Digits;
                     }
                     return null;
                   },
@@ -74,16 +76,16 @@ class ResetPasswordView extends StatelessWidget {
                 const SizedBox(height: 16),
                 AppTextField(
                   controller: passwordController,
-                  label: 'New Password',
-                  hint: 'At least 8 characters',
+                  label: l10n.newPassword,
+                  hint: l10n.passwordTooShort,
                   prefixIcon: Icons.lock_outline,
                   isPassword: true,
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Please enter a new password';
+                      return l10n.enterNewPasswordRequired;
                     }
                     if (value.length < 8) {
-                      return 'Password must be at least 8 characters';
+                      return l10n.passwordTooShort;
                     }
                     return null;
                   },
@@ -91,23 +93,23 @@ class ResetPasswordView extends StatelessWidget {
                 const SizedBox(height: 16),
                 AppTextField(
                   controller: confirmPasswordController,
-                  label: 'Confirm New Password',
-                  hint: 'Confirm your new password',
+                  label: l10n.confirmNewPassword,
+                  hint: l10n.confirmNewPasswordHint,
                   prefixIcon: Icons.lock_outline,
                   isPassword: true,
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Please confirm your password';
+                      return l10n.confirmNewPasswordRequired;
                     }
                     if (value != passwordController.text) {
-                      return 'Passwords do not match';
+                      return l10n.passwordsDoNotMatch;
                     }
                     return null;
                   },
                 ),
                 const SizedBox(height: 32),
                 Obx(() => PrimaryButton(
-                  text: 'Reset Password',
+                  text: l10n.resetPassword,
                   isLoading: authController.isLoading.value,
                   onPressed: () async {
                     if (formKey.currentState!.validate()) {
@@ -119,15 +121,15 @@ class ResetPasswordView extends StatelessWidget {
                       if (success) {
                         Get.offAllNamed(Routes.login);
                         Get.snackbar(
-                          'Success',
-                          'Password reset successfully',
+                          l10n.success,
+                          l10n.passwordReset,
                           snackPosition: SnackPosition.BOTTOM,
                           backgroundColor: Colors.green,
                           colorText: Colors.white,
                         );
                       } else {
                         Get.snackbar(
-                          'Error',
+                          l10n.error,
                           authController.errorMessage.value,
                           snackPosition: SnackPosition.BOTTOM,
                           backgroundColor: Colors.red,

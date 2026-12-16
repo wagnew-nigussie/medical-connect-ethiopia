@@ -4,7 +4,6 @@ import '../../../../data/repositories/appointments_repository.dart';
 import '../../../../data/repositories/notifications_repository.dart';
 import '../../../data/models/facility.dart';
 import '../../../data/models/appointment.dart';
-import '../../../data/models/notification.dart';
 
 class HomeController extends GetxController {
   final DirectoryRepository _directoryRepository;
